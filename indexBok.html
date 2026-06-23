@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="sv" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalibrerad</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g4:oklch(0.82 0.13 78);--g3:oklch(0.88 0.10 78);--g5:oklch(0.75 0.15 78);
+  --g6:oklch(0.66 0.14 78);--gs:oklch(0.82 0.13 78/.14);--gg:oklch(0.82 0.13 78/.28);
+  --i0:oklch(0.99 0.002 250);--i50:oklch(0.975 0.003 250);--i100:oklch(0.955 0.004 250);
+  --i200:oklch(0.90 0.006 255);--i300:oklch(0.84 0.007 258);--i400:oklch(0.70 0.008 260);
+  --i500:oklch(0.58 0.009 262);--i600:oklch(0.47 0.009 264);--i700:oklch(0.36 0.008 264);
+  --i800:oklch(0.26 0.007 264);--i850:oklch(0.21 0.006 264);--i900:oklch(0.165 0.006 265);
+  --i950:oklch(0.13 0.006 266);--i1000:oklch(0.10 0.006 268);
+  --fd:'Space Grotesk',system-ui,sans-serif;--fu:'Hanken Grotesk',system-ui,sans-serif;
+  --rsm:10px;--rmd:14px;--rlg:20px;--rpill:999px;
+  --dur:200ms;--ease:cubic-bezier(0.16,1,0.3,1);--spring:cubic-bezier(0.34,1.56,0.64,1);
+}
+[data-theme="dark"]{
+  --bg:var(--i1000);--bgr:var(--i900);--bgs:var(--i950);--bgi:var(--i850);
+  --ts:var(--i50);--tb:var(--i200);--tm:var(--i400);--tf:var(--i500);
+  --bdr:oklch(0.28 0.006 264);--bdrm:oklch(0.38 0.007 264);
+  --acc:var(--g4);--acch:var(--g3);--acct:var(--g4);--accti:var(--gs);
+  --trk:oklch(0.26 0.006 264);
+}
+[data-theme="light"]{
+  --bg:var(--i100);--bgr:var(--i0);--bgs:oklch(0.93 0.005 255);--bgi:var(--i50);
+  --ts:var(--i950);--tb:var(--i700);--tm:var(--i500);--tf:var(--i400);
+  --bdr:var(--i200);--bdrm:var(--i300);
+  --acc:var(--g5);--acch:var(--g6);--acct:var(--g6);--accti:oklch(0.75 0.15 78/.10);
+  --trk:var(--i200);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--fu);background:var(--bg);color:var(--tb);line-height:1.6;min-height:100vh;}
+button{cursor:pointer;font-family:var(--fu);}
+textarea,input{font-family:var(--fu);}
+
+/* SCREENS */
+.sc{display:none;min-height:100vh;flex-direction:column;}
+.sc.on{display:flex;animation:fadeUp .4s var(--ease) both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* TOP BAR */
+.bar{display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem 1.5rem;border-bottom:1px solid var(--bdr);flex-shrink:0;}
+.logo{font-family:var(--fd);font-weight:800;font-size:.95rem;color:var(--ts);
+  letter-spacing:-.02em;display:flex;align-items:center;gap:.45rem;}
+.logo-dot{width:7px;height:7px;border-radius:50%;background:var(--acc);}
+.prog-bar{height:2px;background:var(--trk);flex-shrink:0;}
+.prog-fill{height:100%;background:var(--acc);transition:width .5s var(--ease);}
+.icon-btn{width:32px;height:32px;border-radius:var(--rsm);border:1px solid var(--bdr);
+  background:var(--bgs);display:flex;align-items:center;justify-content:center;
+  color:var(--tm);transition:all var(--dur);}
+.icon-btn:hover{background:var(--bgi);color:var(--ts);}
+
+/* CENTRE */
+.ctr{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:2rem 1.5rem;max-width:620px;margin:0 auto;width:100%;}
+.ctr.top{justify-content:flex-start;padding-top:2.5rem;}
+
+/* TYPE */
+.overline{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-bottom:.5rem;}
+.h1{font-family:var(--fd);font-weight:800;font-size:2.3rem;color:var(--ts);
+  letter-spacing:-.04em;line-height:1.1;margin:.4rem 0 1.1rem;}
+.h2{font-family:var(--fd);font-weight:700;font-size:1.55rem;color:var(--ts);
+  letter-spacing:-.03em;line-height:1.15;margin:.3rem 0 .8rem;}
+.h3{font-family:var(--fd);font-weight:600;font-size:1.1rem;color:var(--ts);margin-bottom:.35rem;}
+.lead{font-size:1rem;color:var(--tb);line-height:1.8;margin-bottom:1.5rem;}
+.body{font-size:.95rem;color:var(--tb);line-height:1.85;}
+.muted{color:var(--tm);font-size:.84rem;}
+.acc-t{color:var(--acct);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.5rem;border:none;border-radius:var(--rpill);
+  font-weight:600;font-size:.92rem;padding:.72rem 1.7rem;transition:all var(--dur);letter-spacing:-.01em;}
+.btn:active{transform:scale(.97);}
+.btnp{background:var(--acc);color:var(--i1000);box-shadow:0 4px 16px var(--gg);}
+.btnp:hover{background:var(--acch);}
+.btns{background:var(--bgr);color:var(--tb);border:1px solid var(--bdr);}
+.btns:hover{background:var(--bgs);}
+.btng{background:transparent;color:var(--tm);padding:.55rem .9rem;}
+.btng:hover{color:var(--ts);}
+.bsm{padding:.52rem 1.2rem;font-size:.82rem;}
+.brow{display:flex;gap:.7rem;flex-wrap:wrap;}
+
+/* CARD */
+.card{background:var(--bgr);border:1px solid var(--bdr);border-radius:var(--rmd);padding:1.5rem;}
+.card.acc{background:linear-gradient(135deg,var(--accti),transparent 55%),var(--bgr);
+  border-color:oklch(0.82 0.13 78/.3);}
+.card.glow{box-shadow:0 0 0 1px oklch(0.82 0.13 78/.35),0 8px 28px var(--gg);}
+
+/* ASSESSMENT */
+.q-counter{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--tm);margin-bottom:1.5rem;text-align:center;}
+.q-text{font-family:var(--fd);font-weight:700;font-size:1.25rem;color:var(--ts);
+  line-height:1.35;margin-bottom:1.75rem;text-align:center;}
+.opts{display:flex;flex-direction:column;gap:.7rem;width:100%;}
+.opt{background:var(--bgr);border:1.5px solid var(--bdr);border-radius:var(--rmd);
+  padding:1rem 1.2rem;text-align:left;transition:all var(--dur);width:100%;}
+.opt:hover{border-color:var(--acc);background:var(--accti);}
+.opt.sel{border-color:var(--acc);background:var(--accti);box-shadow:0 0 0 1px var(--acc);}
+.opt-h{font-weight:600;font-size:.92rem;color:var(--ts);margin-bottom:.18rem;}
+.opt-d{font-size:.8rem;color:var(--tm);line-height:1.5;}
+.dots-row{display:flex;gap:.35rem;justify-content:center;margin-bottom:1.5rem;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--trk);transition:all .3s;}
+.dot.on{background:var(--acc);width:18px;border-radius:var(--rpill);}
+.dot.dn{background:var(--acc);opacity:.45;}
+.phase-badge{display:inline-flex;align-items:center;gap:.4rem;font-size:.72rem;
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--accti);border:1px solid oklch(0.82 0.13 78/.3);
+  color:var(--acct);border-radius:var(--rpill);padding:.25rem .8rem;margin-bottom:1rem;}
+
+/* PROFILE REVEAL */
+.big-type{font-family:var(--fd);font-weight:800;font-size:2.8rem;color:var(--acc);
+  letter-spacing:-.05em;line-height:1;}
+.trait-wrap{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;margin:1rem 0;}
+.trait{font-size:.72rem;font-weight:600;padding:.22rem .75rem;border-radius:var(--rpill);
+  background:var(--bgs);border:1px solid var(--bdr);color:var(--tm);}
+.trait.hi{background:var(--accti);border-color:oklch(0.82 0.13 78/.35);color:var(--acct);}
+
+/* BOOK */
+.book-wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem 6rem;width:100%;}
+.ch-label{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--tm);margin-bottom:.4rem;}
+.ch-title{font-family:var(--fd);font-weight:800;font-size:2rem;color:var(--ts);
+  letter-spacing:-.04em;line-height:1.1;margin-bottom:.5rem;}
+.ch-sub{font-size:.9rem;color:var(--tm);margin-bottom:2.5rem;font-style:italic;}
+.bsec{margin-bottom:0;}
+.bsec.hide{display:none;}
+.bsec p{font-size:1rem;line-height:1.95;color:var(--tb);margin-bottom:1.1rem;}
+.bsec p:last-child{margin-bottom:0;}
+.bsec h3{font-family:var(--fd);font-weight:700;font-size:1.1rem;color:var(--ts);
+  margin:2rem 0 .7rem;}
+.verse-blk{border-left:2px solid var(--acc);padding:.9rem 1.3rem;margin:2rem 0;
+  background:var(--accti);border-radius:0 var(--rsm) var(--rsm) 0;}
+.verse-ar{font-size:1.4rem;direction:rtl;color:var(--acct);font-weight:600;
+  margin-bottom:.5rem;line-height:2.1;}
+.verse-sv{font-style:italic;color:var(--tb);font-size:.93rem;line-height:1.75;}
+.verse-ref{font-size:.7rem;color:var(--tm);margin-top:.4rem;font-weight:700;letter-spacing:.06em;}
+.pblock{background:var(--bgs);border-radius:var(--rmd);padding:1.1rem 1.3rem;
+  margin:1.2rem 0;border-left:3px solid var(--acc);}
+.pblock p{font-size:.91rem !important;margin-bottom:0 !important;}
+.sec-sep{display:flex;align-items:center;gap:1rem;margin:2.5rem 0;}
+.sep-line{flex:1;border-top:1px solid var(--bdr);}
+.sep-glyph{color:var(--acct);font-size:.9rem;font-weight:700;}
+.read-btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--bgs);
+  border:1px solid var(--bdr);border-radius:var(--rpill);padding:.6rem 1.3rem;
+  font-size:.84rem;font-weight:600;color:var(--tm);transition:all var(--dur);margin-top:1.5rem;}
+.read-btn:hover{border-color:var(--acc);color:var(--acct);background:var(--accti);}
+
+/* Profile CSS switching */
+.va,.vd,.vv,.vu{display:none;}
+body.is-analytiker .va{display:block;}
+body.is-diplomat .vd{display:block;}
+body.is-vaktare .vv{display:block;}
+body.is-utforskare .vu{display:block;}
+/* Situation CSS switching */
+.sw,.sf,.sp,.st,.sg{display:none;}
+body.sit-work .sw{display:block;}
+body.sit-family .sf{display:block;}
+body.sit-purpose .sp{display:block;}
+body.sit-transition .st{display:block;}
+body.sit-grief .sg{display:block;}
+
+/* EXERCISE */
+.ex-card{background:var(--bgr);border:2px solid oklch(0.82 0.13 78/.3);
+  border-radius:var(--rlg);padding:1.75rem;margin:2.5rem 0;}
+.ex-num{width:26px;height:26px;border-radius:50%;background:var(--acc);
+  color:var(--i1000);font-weight:800;font-size:.78rem;
+  display:inline-flex;align-items:center;justify-content:center;margin-bottom:.75rem;}
+.ex-title{font-family:var(--fd);font-weight:700;font-size:1.15rem;color:var(--ts);margin-bottom:.3rem;}
+.field{width:100%;background:var(--bgs);border:1px solid var(--bdr);
+  border-radius:var(--rsm);color:var(--ts);padding:.85rem 1rem;font-size:.92rem;
+  line-height:1.75;resize:vertical;min-height:100px;outline:none;transition:border-color var(--dur);}
+.field:focus{border-color:var(--acc);}
+.field::placeholder{color:var(--tf);}
+.field-label{font-size:.82rem;font-weight:600;color:var(--ts);margin-bottom:.35rem;display:block;}
+.field-group{margin-bottom:1.1rem;}
+.divider{border:none;border-top:1px solid var(--bdr);margin:1.5rem 0;}
+
+/* COMPLETE SCREEN */
+.unlock-item{display:flex;align-items:flex-start;gap:.9rem;padding:1rem;
+  background:var(--bgr);border:1px solid var(--bdr);border-radius:var(--rmd);
+  margin-bottom:.6rem;}
+.unlock-item.lit{border-color:oklch(0.82 0.13 78/.4);
+  background:linear-gradient(135deg,var(--accti),transparent),var(--bgr);}
+.unlock-icon{font-size:1.5rem;flex-shrink:0;margin-top:1px;}
+.unlock-title{font-weight:600;font-size:.9rem;color:var(--ts);margin-bottom:.15rem;}
+.unlock-sub{font-size:.78rem;color:var(--tm);}
+
+/* DASHBOARD */
+.dl{display:flex;height:100vh;overflow:hidden;}
+.dside{width:230px;flex:0 0 230px;background:var(--bgr);border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;padding:1.1rem .9rem;overflow-y:auto;}
+.db-brand{display:flex;align-items:center;gap:.55rem;padding:.5rem .5rem 1.2rem;}
+.db-mark{width:28px;height:28px;border-radius:var(--rsm);background:var(--acc);
+  display:flex;align-items:center;justify-content:center;font-family:var(--fd);
+  font-weight:800;font-size:.8rem;color:var(--i1000);}
+.db-name{font-family:var(--fd);font-weight:700;font-size:.9rem;color:var(--ts);}
+.nsec{display:flex;flex-direction:column;gap:2px;}
+.nlbl{font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--tm);padding:.2rem .7rem;margin-top:.7rem;}
+.ni{display:flex;align-items:center;gap:.6rem;padding:.52rem .7rem;border-radius:var(--rsm);
+  border:none;background:none;font-family:var(--fu);font-size:.83rem;font-weight:500;
+  color:var(--tm);width:100%;text-align:left;transition:all var(--dur);}
+.ni:hover{background:var(--bgs);color:var(--tb);}
+.ni.on{background:var(--accti);color:var(--acct);}
+.ni svg{width:15px;height:15px;stroke-width:2;flex-shrink:0;}
+.sbot{margin-top:auto;}
+.su{display:flex;align-items:center;gap:.55rem;padding:.7rem;
+  border-radius:var(--rmd);background:var(--bgs);}
+.sav{width:30px;height:30px;border-radius:50%;background:var(--acc);
+  display:flex;align-items:center;justify-content:center;font-family:var(--fd);
+  font-weight:700;font-size:.78rem;color:var(--i1000);}
+.sun{font-size:.8rem;font-weight:600;color:var(--ts);}
+.sut{font-size:.65rem;color:var(--tm);}
+
+.dmain{flex:1;overflow-y:auto;}
+.din{max-width:800px;margin:0 auto;padding:2rem 2rem 5rem;}
+.dsc{display:none;}
+.dsc.on{display:block;animation:fadeUp .35s var(--ease) both;}
+
+/* TILES */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1.4rem;}
+.tile{background:var(--bgr);border:1px solid var(--bdr);border-radius:var(--rmd);
+  padding:1rem;min-height:115px;display:flex;flex-direction:column;gap:.55rem;
+  cursor:pointer;transition:transform var(--dur) var(--ease),border-color var(--dur),background var(--dur);}
+.tile:hover{transform:translateY(-2px);}
+.tile.dn{border-color:oklch(0.82 0.13 78/.5);
+  background:linear-gradient(155deg,var(--accti),transparent 50%),var(--bgr);}
+.ttop{display:flex;align-items:center;justify-content:space-between;}
+.ticon{width:32px;height:32px;border-radius:var(--rsm);background:var(--bgs);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.tile.dn .ticon{background:var(--acc);}
+.tcb{width:20px;height:20px;border-radius:50%;border:2px solid var(--bdrm);
+  display:flex;align-items:center;justify-content:center;}
+.tile.dn .tcb{background:var(--acc);border-color:var(--acc);}
+.tcb svg{width:9px;height:9px;stroke:var(--i1000);stroke-width:3;opacity:0;}
+.tile.dn .tcb svg{opacity:1;}
+.tlbl{font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tm);}
+.tval{font-family:var(--fd);font-weight:700;font-size:1.4rem;color:var(--ts);letter-spacing:-.03em;line-height:1;}
+.tunit{font-size:.7rem;color:var(--tm);}
+.btrack{background:var(--trk);border-radius:var(--rpill);height:4px;overflow:hidden;}
+.bfill{height:100%;border-radius:var(--rpill);background:linear-gradient(90deg,var(--g6),var(--acc));
+  transition:width .7s var(--ease);}
+
+/* STATS */
+.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1.2rem;}
+.stat{background:var(--bgr);border:1px solid var(--bdr);border-radius:var(--rmd);padding:.9rem;}
+.slbl{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);margin-bottom:.2rem;}
+.sval{font-family:var(--fd);font-weight:700;font-size:1.35rem;color:var(--ts);letter-spacing:-.03em;}
+.ssub{font-size:.7rem;color:var(--tm);}
+
+/* HERO */
+.dhero{background:var(--bgr);border:1px solid var(--bdr);border-radius:var(--rlg);
+  padding:1.5rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:1.5rem;}
+.hl{flex:1;}
+.hhi{font-size:.67rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);margin-bottom:.35rem;}
+.hht{font-family:var(--fd);font-weight:800;font-size:1.45rem;color:var(--ts);letter-spacing:-.03em;margin-bottom:.2rem;}
+.hhs{font-size:.83rem;color:var(--tm);}
+.hscore{text-align:center;}
+.hnum{font-family:var(--fd);font-weight:800;font-size:2.7rem;color:var(--acc);letter-spacing:-.04em;line-height:1;}
+.hlbl{font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);}
+
+/* CH TRACK */
+.cht{display:grid;grid-template-columns:repeat(5,1fr);gap:.45rem;margin-bottom:1.4rem;}
+.chd{background:var(--bgr);border:1px solid var(--bdr);border-radius:var(--rmd);
+  padding:.65rem .4rem;text-align:center;}
+.chd.dn{border-color:oklch(0.82 0.13 78/.5);background:var(--accti);}
+.chd.act{border-color:var(--acc);box-shadow:0 0 0 2px var(--gg);}
+.chn{font-family:var(--fd);font-weight:800;font-size:1rem;color:var(--tf);margin-bottom:.15rem;}
+.chd.dn .chn,.chd.act .chn{color:var(--acct);}
+.chnm{font-size:.58rem;color:var(--tm);line-height:1.3;}
+
+/* PROTO */
+.pi{display:flex;gap:.7rem;padding:.7rem 0;border-bottom:1px solid var(--bdr);}
+.pi:last-child{border-bottom:none;}
+.pii{font-size:1.1rem;flex-shrink:0;margin-top:1px;}
+.pit{font-size:.86rem;font-weight:600;color:var(--ts);margin-bottom:.1rem;}
+.pid{font-size:.78rem;color:var(--tm);line-height:1.55;}
+
+/* WEEK */
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;margin:1rem 0;}
+.wd{background:var(--bgs);border-radius:var(--rsm);padding:.45rem .2rem;text-align:center;}
+.wd.tr{border:1px solid oklch(0.82 0.13 78/.4);background:var(--accti);}
+.wd.li{border:1px solid var(--bdrm);}
+.wd.re{opacity:.4;}
+.wdn{font-size:.56rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tm);margin-bottom:.18rem;}
+.wdt{font-size:.66rem;font-weight:600;color:var(--tb);}
+.wd.tr .wdt{color:var(--acct);}
+
+/* SEC HEADER */
+.sechd{font-size:.63rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--tm);margin-bottom:.7rem;}
+.pt{font-family:var(--fd);font-weight:700;font-size:1.35rem;color:var(--ts);
+  letter-spacing:-.03em;margin-bottom:.2rem;}
+.ps{font-size:.83rem;color:var(--tm);margin-bottom:1.4rem;}
+
+/* MOB NAV */
+.mobnav{display:none;position:fixed;bottom:0;left:0;right:0;height:66px;
+  background:color-mix(in oklab,var(--bgr) 90%,transparent);backdrop-filter:blur(16px);
+  border-top:1px solid var(--bdr);z-index:50;align-items:stretch;}
+.mi{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;border:none;background:none;color:var(--tf);font-size:.57rem;font-weight:600;
+  font-family:var(--fu);transition:color var(--dur);}
+.mi.on{color:var(--acct);}
+.mi svg{width:19px;height:19px;stroke-width:2;}
+.miw{width:34px;height:22px;display:flex;align-items:center;justify-content:center;
+  border-radius:var(--rpill);transition:background var(--dur);}
+.mi.on .miw{background:var(--accti);}
+
+@media(max-width:700px){
+  .tgrid{grid-template-columns:1fr 1fr;}
+  .srow{grid-template-columns:1fr 1fr;}
+  .dl{flex-direction:column;}
+  .dside{display:none;}
+  .din{padding:1.2rem 1rem 5rem;}
+  .dhero{flex-direction:column;text-align:center;}
+  .mobnav{display:flex;}
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div class="sc on" id="sc-welcome">
+  <div class="bar">
+    <div class="logo"><div class="logo-dot"></div>Kalibrerad</div>
+    <button class="icon-btn" onclick="toggleTheme()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+    </button>
+  </div>
+  <div class="ctr" style="text-align:center;">
+    <span style="font-size:2.8rem;display:block;margin-bottom:1rem;">✦</span>
+    <p class="overline">Välkommen till</p>
+    <h1 class="h1">Kalibrerad</h1>
+    <p class="lead" style="max-width:440px;margin:0 auto 2rem;">
+      En interaktiv bok som anpassar sig till vem du är och var du befinner dig i livet — och som bygger din personliga dashboard, kapitel för kapitel.
+    </p>
+    <p class="muted" style="margin-bottom:1.5rem;">
+      Fas 1: Vem är du? &nbsp;·&nbsp; Fas 2: Var befinner du dig? &nbsp;·&nbsp; Sen börjar boken.
+    </p>
+    <button class="btn btnp" onclick="startP1()">Börja kartläggningen →</button>
+    <p class="muted" style="margin-top:1.2rem;">Tar ca 8–12 minuter · Inga rätt eller fel svar</p>
+  </div>
+</div>
+
+<!-- PHASE 1 -->
+<div class="sc" id="sc-p1">
+  <div class="bar">
+    <div class="logo"><div class="logo-dot"></div>Kalibrerad</div>
+    <button class="btn btng bsm" onclick="go('sc-welcome')">← Tillbaka</button>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="p1-prog" style="width:0%"></div></div>
+  <div class="ctr" id="p1-panel"><!-- rendered by JS --></div>
+</div>
+
+<!-- PHASE 2 -->
+<div class="sc" id="sc-p2">
+  <div class="bar">
+    <div class="logo"><div class="logo-dot"></div>Kalibrerad</div>
+    <button class="btn btng bsm" id="p2-back">← Tillbaka</button>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="p2-prog" style="width:0%"></div></div>
+  <div class="ctr" id="p2-panel"><!-- rendered by JS --></div>
+</div>
+
+<!-- PROFILE REVEAL -->
+<div class="sc" id="sc-result">
+  <div class="bar">
+    <div class="logo"><div class="logo-dot"></div>Kalibrerad</div>
+    <button class="icon-btn" onclick="toggleTheme()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+    </button>
+  </div>
+  <div class="ctr" style="text-align:center;">
+    <p class="overline">Din profil</p>
+    <div style="font-size:3rem;margin:.5rem 0;" id="r-glyph">✦</div>
+    <div class="big-type" id="r-type">—</div>
+    <div style="font-family:var(--fd);font-weight:700;font-size:1.05rem;color:var(--ts);margin-top:.3rem;" id="r-name"></div>
+    <div style="font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);margin-bottom:.5rem;" id="r-group"></div>
+    <div class="trait-wrap" id="r-traits"></div>
+    <div class="card" style="margin:1rem 0;text-align:left;max-width:470px;width:100%;">
+      <div class="h3" id="r-title"></div>
+      <p class="body" style="margin-top:.4rem;" id="r-desc"></p>
+    </div>
+    <div class="card acc" style="margin-bottom:1.5rem;max-width:470px;width:100%;text-align:left;">
+      <p class="overline" style="margin-bottom:.4rem;">Din nuvarande livssituation</p>
+      <p class="body" id="r-sit"></p>
+    </div>
+    <button class="btn btnp" onclick="go('sc-ch1')">Börja Kapitel 1 →</button>
+  </div>
+</div>
+
+<!-- CHAPTER 1 -->
+<div class="sc" id="sc-ch1">
+  <div class="bar">
+    <div class="logo"><div class="logo-dot"></div>Kalibrerad</div>
+    <button class="btn btng bsm" onclick="go('sc-dashboard')">Dashboard</button>
+  </div>
+  <div class="book-wrap">
+    <div class="ch-label">Kapitel 1</div>
+    <div class="ch-title">The Weighted Blanket</div>
+    <div class="ch-sub">Om bördan du bär — och om konsten att lämna den ifrån sig</div>
+
+    <!-- S1: Opening -->
+    <div class="bsec" id="c1s1">
+      <p>Innan du läser vidare vill jag be dig om något.</p>
+      <p>Inte mer ansträngning. Du har ansträngt dig länge nog.</p>
+      <p>Jag ber dig om ett ögonblick av ärlighet med dig själv — den sortens ärlighet som inte kräver att du presterar, att du förklarar dig, eller att du gör något rätt. Bara att du stannar upp, andas, och tillåter dig att vara precis så trött som du faktiskt är.</p>
+      <p>För de flesta av oss bär på mer än vi erkänner. Inte för att vi är svaga. Utan för att vi lärt oss att bärandet är priset för att vara den vi är. Den pålitlige. Den starka. Den som fixar saker. Den som alltid hanterar det, oavsett vad det kostar.</p>
+      <p>Men kroppen minns allt.</p>
+      <p>Axlarna som inte riktigt slappnar av ens när du är hemma. Käken som spänns varje gång en ny notifikation dyker upp. Tankarna som börjar snurra redan innan ögonen öppnats på morgonen — som om sinnet vägrar ge dig ens de där första sekunderna av fred.</p>
+      <p>Det är den vikten vi ska titta på nu. Inte för att döma den. Inte för att fixa den snabbt. Utan för att du förtjänar att förstå vad du faktiskt bär — och varför.</p>
+      <p>Och här är det första jag vill att du vet: den här boken kommer inte att lägga något mer på dig. Du har redan en lista som är för lång. Du behöver inte ett system till, en vana till, ett mål till. Det du behöver är något helt annat — att få se vad du redan bär, klart och utan skam, och att fråga dig själv, vänligt, om allt verkligen är ditt att hålla.</p>
+      <p>Vi börjar inte med lösningen. Vi börjar med ärligheten. För ingenting förändras förrän det först blivit sett.</p>
+      <button class="read-btn" onclick="reveal('c1s2',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S2: Verse -->
+    <div class="bsec hide" id="c1s2">
+      <div class="sec-sep"><div class="sep-line"></div><div class="sep-glyph">✦</div><div class="sep-line"></div></div>
+      <div class="verse-blk">
+        <div class="verse-ar">لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا</div>
+        <div class="verse-sv">"Allah lägger inte på en själ mer än den förmår bära."</div>
+        <div class="verse-ref">Al-Baqarah 2:286</div>
+      </div>
+      <p>Den här versen har funnits i fjorton hundra år. Och ändå lever de flesta av oss som om den inte gällde oss.</p>
+      <p>Vi lägger på oss själva vad Gud aldrig lade på oss. Vi tar ansvar för saker vi inte kan kontrollera. Vi bär skuld för utfall vi inte kunde förutse. Vi håller upp system — familjer, arbetsplatser, relationer — som skulle rasa utan oss, och vi kallar det plikt.</p>
+      <p>Men vad om det finns en skillnad mellan det du är skapad att bära — och det du tagit på dig av vana, rädsla, kärlek, eller för att ingen annan verkade se att det låg där?</p>
+      <p>Vad om en del av din trötthet inte handlar om att du är otillräcklig — utan om att du bär saker som aldrig var dina?</p>
+      <p>Lägg märke till hur versen är formulerad. Den säger inte att du aldrig kommer att möta svårt. Den säger inte att livet ska vara lätt. Den säger att det du faktiskt blir ålagd att bära ryms inom din förmåga. Bördan och kapaciteten hör ihop, designade för varandra. Problemet uppstår när vi lägger till — av rädsla, av kärlek, av vana — sådant som aldrig delades ut till oss.</p>
+      <button class="read-btn" onclick="reveal('c1s3',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S3: The body -->
+    <div class="bsec hide" id="c1s3">
+      <h3>Vad som händer i kroppen</h3>
+      <p>När vi upplever stress — verklig eller inbillad, fysisk eller emotionell — aktiverar hjärnan ett larmsystem som inte förändrats nämnvärt på tiotusentals år. Amygdalan, den del av hjärnan som hanterar hot, skickar en signal: <em>fara.</em> Kroppen svarar med en flod av kortisol och adrenalin.</p>
+      <p>Det är ett system designat för att rädda ditt liv. I en värld av lejon och fiender fungerade det perfekt. Problemet är att din hjärna idag inte distinkt skiljer på ett lejon och ett mejl du inte vågat öppna. Den aktiverar samma system. Och när det systemet aldrig stängs av — när larmet aldrig tystnar — betalar du ett biologiskt pris som är svårt att se men omöjligt att undkomma.</p>
+      <p>Sämre sömn. Sämre koncentration. Inflammation. Ett immunsystem som jobbar på sparlåga. En känsla av att vara på gränsen utan att riktigt veta vad du är på gränsen till.</p>
+      <p>Du är inte svag. Du är överväldigad. Det är inte samma sak.</p>
+
+      <div class="pblock va">
+        <p><strong>För dig som analytiker:</strong> Forskning visar att kronisk kortisolbelastning specifikt försämrar prefrontal cortex — den del av hjärnan du förlitar dig allra mest på. Ironin är grym: ju mer du stressar, desto sämre fungerar det enda verktyg du litar på. Din logik, din analytiska förmåga, din planering — det är exakt de funktioner som kortslutar under kronisk stress. Det du kallar "att tänka igenom det" kan ibland vara kortisolets röst, inte din.</p>
+      </div>
+      <div class="pblock vd">
+        <p><strong>För dig som diplomat:</strong> Empatisk överkänslighet är biologiskt kopplad till kortisolbelastning. Du tar in andras känslomässiga tillstånd nästan automatiskt — spegelneuroner som jobbar övertid. Det kostar mer för dig att vara i rum med smärta. Du betalar ett biologiskt pris för sorg och oro som inte är din egen. Det är inte svaghet. Det är hur du är byggd. Men det kräver att du lär dig skydda din energi på ett sätt många aldrig behöver tänka på.</p>
+      </div>
+      <div class="pblock vv">
+        <p><strong>För dig som väktare:</strong> Pliktkänsla aktiverar samma kortisol-mekanismer som faktisk fara. Kroppen vet inte skillnaden på "vi måste rädda familjen" och "jag måste komma ihåg alla på mötet imorgon". Varje ouppfyllt ansvar registreras som ett hot. Du bär inte bara uppgifter — du bär dem som om de vore frågor om din karaktär. Och det är tungt på ett sätt som sällan syns utifrån.</p>
+      </div>
+      <div class="pblock vu">
+        <p><strong>För dig som utforskare:</strong> Kortisol driver dig mot mer stimulans — fler projekt, fler upplevelser, mer rörelse. Det känns som energi, men är ofta flykt. Hjärnan byter ut ett olöst problem mot nästa upplevelse, utan att något faktiskt processas. Den konstanta rörelsen kostar mer än den ger. Och i de sällsynta stunderna du stannar upp märker du en trötthet som förvånar dig.</p>
+      </div>
+      <p>Hjärnforskaren Bruce McEwen gav fenomenet ett namn: <em>allostatisk belastning</em>. Det är priset kroppen betalar för att gång på gång ställa om sig till stress utan att hinna återhämta sig emellan. Varje enskild anpassning är klok och nödvändig i stunden. Det är summan över tid — månader, år — som sliter. Inte ett enskilt tungt lyft, utan att aldrig få lägga ned.</p>
+      <p>Det förklarar något viktigt: du kan inte tänka dig ur det här. Du kan inte prestera dig ur det. Trötthet som bottnar i biologi måste mötas på biologins villkor — med faktisk vila, faktisk trygghet, faktiskt släppande. Inte med mer vilja.</p>
+      <button class="read-btn" onclick="reveal('c1s3b',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S3b: The recovery system -->
+    <div class="bsec hide" id="c1s3b">
+      <h3>Systemet som var byggt för att läka dig</h3>
+      <p>Men kroppen bär också en motkraft. Samma nervsystem som drar igång larmet har en andra gren — den som lugnar, smälter, reparerar och vilar. Fysiologer kallar den det parasympatiska nervsystemet. På vardagssvenska brukar man säga "vila och smält".</p>
+      <p>Den grenen vilar till stor del på en enda nerv — vagusnerven — som löper från hjärnstammen ned genom bröst och buk och rör vid nästan varje viktigt organ på vägen. När den är aktiv sjunker pulsen, andningen fördjupas, matsmältningen sätter igång, och hjärnan får signalen: <em>du är trygg nu, du kan släppa.</em></p>
+      <p>Det avgörande är detta: de två grenarna kan inte vara fullt påslagna samtidigt. Du kan inte vara i larm och i läkning i samma ögonblick. Och det betyder att läkning inte är något du måste bygga från grunden — det är något du redan har, ett system som bara väntar på att få komma till tals. Din uppgift är inte att skapa lugnet. Din uppgift är att sluta blockera det.</p>
+      <div class="pblock va">
+        <p><strong>För dig som analytiker:</strong> Det går inte att resonera sig till parasympatisk aktivering — den svarar inte på argument, bara på signaler. En längre utandning än inandning, fötterna stadigt mot golvet, axlarna ned. Kroppen lyssnar på handling, inte på slutsatser. Det är ett av få tillfällen då "att göra mindre" faktiskt är den exakta lösningen.</p>
+      </div>
+      <div class="pblock vd">
+        <p><strong>För dig som diplomat:</strong> Ditt nervsystem är extra känsligt för andras tillstånd — det är därför ett spänt rum gör dig spänd och ett tryggt rum löser upp dig. Använd det medvetet: sök fysisk närhet till människor som lugnar dig, och ge dig själv lov att lämna rum som tär. Det är inte överkänslighet. Det är information.</p>
+      </div>
+      <div class="pblock vv">
+        <p><strong>För dig som väktare:</strong> Du har troligen lärt dig att vila är något man förtjänar först när allt är gjort. Men allt blir aldrig gjort. Vila är inte belöningen för arbetet — den är förutsättningen för att du ska orka utföra det utan att brytas ned. Att vila är en del av plikten, inte ett svek mot den.</p>
+      </div>
+      <div class="pblock vu">
+        <p><strong>För dig som utforskare:</strong> Stillhet kan kännas som att något går miste — som om livet händer någon annanstans. Men det din kropp tolkar som tristess är ofta bara den ovana känslan av att vara nedvarvad. Stanna kvar i den en stund längre än det är bekvämt. Det är där, bortom obehaget, som återhämtningen faktiskt händer.</p>
+      </div>
+      <button class="read-btn" onclick="reveal('c1s4',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S4: Situation adaptive -->
+    <div class="bsec hide" id="c1s4">
+      <h3>Vad du egentligen bär</h3>
+      <p>Jag vill berätta något som jag sett om och om igen hos de människor som söker sig till förändring.</p>
+      <p>De flesta av oss bär saker som aldrig var våra att bära ensam. Vi tog dem för att vi älskar. Vi tog dem för att vi var duktiga. Vi tog dem för att ingen annan verkade se att de låg där — och om vi inte tog dem vem skulle göra det då?</p>
+      <p>Och nu vet vi inte riktigt hur vi lägger ned dem utan att allt ska rasa.</p>
+
+      <div class="pblock sw">
+        <p><strong>På arbetet bär du:</strong> andras förväntningar, döda deadlines, roller du aldrig valde men gradvis tog över. Du är den som löser saker. Den som andra ringer. Det är en heder — men det är också en fälla. Och du har inte haft lov att erkänna hur trött du faktiskt är på det.</p>
+      </div>
+      <div class="pblock sf">
+        <p><strong>I familjen bär du:</strong> dynamiker som formats under år, kanske decennier. Du är limmet. Den som anpassar sig. Den vars behov alltid hamnar sist för att det alltid finns något viktigare. Du har lärt dig att kalla det kärlek — men kärlek som aldrig kostar något alls kan den som aldrig ger sig själv ens ett andetag?</p>
+      </div>
+      <div class="pblock sp">
+        <p><strong>I din inre värld bär du:</strong> frågor som inte har svar ännu. Känslan av att leva ett liv som är tillräckligt bra — men inte riktigt ditt. Du vet att det finns mer. Du vet bara inte riktigt vad eller hur. Och det vetandet är sin egen tunga börda.</p>
+      </div>
+      <div class="pblock st">
+        <p><strong>I din övergång bär du:</strong> förlusten av det som var — och osäkerheten inför det som kommer. Du befinner dig i ett mellanrum. Varken det gamla eller det nya är riktigt verkligt. Det är en av de tyngsta platserna att vara på, och du befinner dig där just nu.</p>
+      </div>
+      <div class="pblock sg">
+        <p><strong>I din sorg bär du:</strong> något som inte kan fixas. Inte optimeras. Inte lösas med ett system eller en plan. Du bär en förlust, och i vår värld av lösningar finns det sällan rum för det som bara behöver bäras ett tag. Du har rätt att ta tid.</p>
+      </div>
+      <p>Lägg märke till att inget av detta är ditt fel. Du bar inte de här sakerna för att du är svag eller dålig på att sätta gränser. Du bar dem för att du är den sortens människa som ser vad som behövs och kliver fram. Det är en av dina vackraste egenskaper. Och precis som varje styrka har den en skuggsida — den kan göra dig till den som alltid bär, tills ingen, inte ens du själv, kommer ihåg att fråga vad du behöver.</p>
+      <button class="read-btn" onclick="reveal('c1s5',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S5: The lie of control -->
+    <div class="bsec hide" id="c1s5">
+      <h3>Lögnen om kontroll</h3>
+      <p>Vi lever i en kultur som dyrkar kontroll. Optimera. Planera. Ha koll. Svar på mejlen. Var tillgänglig. Leverera. Gör mer, snabbare, bättre.</p>
+      <p>Och djupt inne i det här systemet sitter en tyst övertygelse som de flesta av oss aldrig undersökt: <em>om jag bara kontrollerar tillräckligt mycket, händer ingenting dåligt.</em></p>
+      <p>Men du vet redan att det är en lögn. Du har levt länge nog för att ha sett det. Saker händer ändå. Relationer förändras ändå. Hälsan sviker ändå. Planerna rasar ändå.</p>
+      <p>Och varje gång vi spenderar energi på att kontrollera det okontrollerbara — betalar vi ett pris. Vi spenderar mental kapacitet, emotionell energi, och tid på illusionen av kontroll. Och vad vi förlorar är närvaron i det vi faktiskt <em>har</em>.</p>
+      <p>Det arabiska begreppet <em>tawakkul</em> missförstås ofta som uppgivelse. "Gör ingenting, Allah fixar det." Men det är en missuppfattning. Tawakkul är aktiv överlämning — du gör allt som är ditt att göra, och lämnar sedan resultatet. Det är den djupaste formen av frihet: att ta ansvar utan att behöva kontrollera utfallet.</p>
+      <div class="verse-blk">
+        <div class="verse-ar">وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ</div>
+        <div class="verse-sv">"Och den som sätter sin lit till Allah, för honom är Han nog."</div>
+        <div class="verse-ref">At-Talaq 65:3</div>
+      </div>
+      <p>Lägg märke till ordet <em>nog</em>. Inte "Allah ska lösa allt på det sätt du önskar". Inte "du kommer få exakt det du planerat". Utan: Han räcker. När du gjort din del och lämnar resten, är det du lämnar till inte ett tomrum — det är till något som är tillräckligt. Det är vad som gör överlämning till frihet istället för förlust.</p>
+      <button class="read-btn" onclick="reveal('c1s5b',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S5b: Ease with hardship -->
+    <div class="bsec hide" id="c1s5b">
+      <div class="sec-sep"><div class="sep-line"></div><div class="sep-glyph">✦</div><div class="sep-line"></div></div>
+      <div class="verse-blk">
+        <div class="verse-ar">فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا</div>
+        <div class="verse-sv">"Med svårigheten kommer en lättnad. Sannerligen, med svårigheten kommer en lättnad."</div>
+        <div class="verse-ref">Ash-Sharh 94:5–6</div>
+      </div>
+      <p>Versen upprepas två gånger — och det är ingen tillfällighet. De lärda har länge pekat på ett mönster i orden: på arabiska står ordet för svårighet med bestämd artikel båda gångerna, medan ordet för lättnad står obestämt. Många av dem läste det som att svårigheten är <em>en och densamma</em>, medan lättnaderna är fler än en.</p>
+      <p>Märk dig också det lilla ordet <em>med</em>. Inte "efter". Lättnaden ligger inte och väntar på andra sidan av det svåra, som en belöning du måste förtjäna. Den finns invävd i själva svårigheten, samtidigt, hela tiden — ofta osynlig för det öga som bara letar efter utvägen.</p>
+      <p>Det betyder något konkret för dig som läser detta mitt i något tungt: du behöver inte vänta tills bördan är borta för att andas. Lättnaden är inte slutdestinationen. Den är något du kan röra vid redan nu, mitt i.</p>
+      <button class="read-btn" onclick="reveal('c1s6',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S6: A story -->
+    <div class="bsec hide" id="c1s6">
+      <h3>En berättelse</h3>
+      <div class="pblock va">
+        <p>Jag tänker på en man jag kände. Han var intelligent — verkligt intelligent — och han använde sin intelligens till att kartlägga varje möjligt scenario. Han förberedde sig för allt. Planerade tre steg framåt. Och ändå sov han inte. "Det är alltid något jag inte har räknat med", sa han. Det tog honom lång tid att förstå att oron inte berodde på att han inte var tillräckligt smart. Den berodde på att han försökte bära något ingen människa kan bära: framtidens alla möjligheter på en gång.</p>
+      </div>
+      <div class="pblock vd">
+        <p>Jag tänker på en kvinna som alltid visste hur andra mådde. Bokstavligen — hon klev in i ett rum och kände av stämningen innan någon hunnit säga ett ord. Folk sökte upp henne. Hon lyssnade, höll, stöttade. Men när alla gick hem bars de bort av henne — och hon gick till sängs med en trötthet hon inte hade ord för. "Jag vet inte vad som är mitt och vad som är andras längre", sa hon en dag. Det var det ärligaste hon sagt på år.</p>
+      </div>
+      <div class="pblock vv">
+        <p>Jag tänker på en far som aldrig sa nej. Som alltid ställde upp. Som höll familjen, jobbet, vännerna, grannarna — alla på plats. Han var stolt över det. Men en dag satt han i bilen utanför huset i tjugo minuter utan att orka gå in. "Jag vet inte vad jag vill längre", sa han. "Jag vet bara vad alla andra vill av mig." Det var hans kropp som till slut tvingade fram den ärligheten.</p>
+      </div>
+      <div class="pblock vu">
+        <p>Jag tänker på en person som alltid hade ett nytt projekt. Alltid på väg någonstans. Alltid ett nytt land, en ny idé, ett nytt mål. Livet var fullt och ändå kände de sig tomma i de ögonblick allt tystnade. "Jag är rädd för vad jag skulle möta om jag stannade upp", sa de en gång. Det var mer självkännedom än de trodde.</p>
+      </div>
+      <p>Dessa berättelser är olika. Men bördan är densamma: att bära mer än sin del — och att ha gjort det så länge att det börjat kännas som identitet.</p>
+      <p>Och i varje fall var vändpunkten densamma. Inte en ny strategi. Inte mer kontroll. Utan ögonblicket då de tillät sig att säga, högt eller i tysthet: <em>det här är för tungt, och jag har burit det för länge ensam.</em> Det är inte ett nederlag. Det är början på något ärligare.</p>
+      <button class="read-btn" onclick="reveal('c1s7',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S7: Permission -->
+    <div class="bsec hide" id="c1s7">
+      <h3>Tillståndet du aldrig fick</h3>
+      <p>Någonstans tidigt i livet fick de flesta av oss ett budskap — inte alltid med ord, ofta med tystnad eller handling — att det vi behöver är mindre viktigt än det andra behöver.</p>
+      <p>Att visa svaghet är farligt.</p>
+      <p>Att be om hjälp är en börda för andra.</p>
+      <p>Att ta plats är att ta från någon annan.</p>
+      <p>Och vi bar med oss de budskapen. Vi lärde oss att vara starka, självständiga, duktiga. Och det fungerade — på ett sätt. Men det kom med ett pris som vi sällan räknade på.</p>
+      <p>Och här är det viktiga att förstå: de budskapen var inte alltid lögner när du först tog emot dem. För ett barn kan det ha varit sant att behoven måste tonas ned, att tryggheten låg i att inte vara till besvär, att kärlek kom lättare när man var lätt att ha att göra med. Barnet gjorde något klokt. Det anpassade sig för att överleva i den värld det faktiskt levde i.</p>
+      <p>Problemet är att anpassningen blev kvar långt efter att världen förändrats. Du är inte längre det barnet. Rummen du rör dig i nu är inte de rum du formades i. Men kroppen vet inte alltid det. Den fortsätter skydda dig från faror som inte längre finns — och kallar det personlighet.</p>
+      <p>Så det här är ett tillstånd. Inte från mig — jag har ingen auktoritet att ge det. Men från den del av dig som redan vet:</p>
+      <p style="font-style:italic;color:var(--acct);font-size:1.05rem;padding:1rem 0;border-left:2px solid var(--acc);padding-left:1.2rem;margin:1rem 0;">
+        Du behöver inte bära allt ensam. Det är tillåtet att lägga ned det som inte är ditt. Det är tillåtet att vara människa — med gränser, med behov, med trötthet. Det är tillåtet att börja här.
+      </p>
+      <button class="read-btn" onclick="reveal('c1s8',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S8: What surrender looks like -->
+    <div class="bsec hide" id="c1s8">
+      <h3>Vad överlämning faktiskt ser ut</h3>
+      <p>Överlämning ser inte ut som att ge upp. Det ser inte ut som att lägga sig ned och vänta på att livet löser sig.</p>
+      <p>Det ser ut som att sätta sig ned med en lista och skilja på: <em>detta kan jag påverka</em> och <em>detta kan jag inte påverka</em>. Och att sedan — med full avsikt, inte av tvång — lämna det andra till något större än dig själv.</p>
+      <p>Det ser ut som att göra ditt bästa och sedan säga: <em>det räcker.</em></p>
+      <p>Det ser ut som att sova utan att lösa alla problem först. Som att låta en konversation vara oavslutad för en kväll. Som att inte svara på mejlet klockan 23. Som att erkänna att du inte vet svaret — och att det är okej.</p>
+      <p>Överlämning är, märkligt nog, en av de mest aktiva saker en människa kan göra. Det kräver mod att se klart på vad som faktiskt ligger inom din makt. Det kräver disciplin att lägga full kraft just där — och ingenstans annars. Och det kräver en nästan oöverträffad tillit att sedan öppna handen och låta resten gå. Den som verkligen kan göra det är inte passiv. Den är fri.</p>
+      <p>Det profeten, frid vare med honom, sa det vackert: <em>Bind din kamel, och lita sedan på Gud.</em> Det är bilden av tawakkul — du gör din del, den mänskliga delen, och lämnar sedan resten.</p>
+      <p>Övningen du ska göra nu handlar om att identifiera: vad är din kamel — och vad försöker du kontrollera som inte är din att binda?</p>
+      <button class="read-btn" onclick="reveal('c1s8b',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S8b: Naming -->
+    <div class="bsec hide" id="c1s8b">
+      <h3>Varför ord väger lättare än tystnad</h3>
+      <p>Det finns något nästan motsägelsefullt i det vi ska göra härnäst. Vi ska för ett ögonblick göra bördan tydligare genom att titta rakt på den — just för att den till slut ska bli lättare att bära.</p>
+      <p>Hjärnforskaren Matthew Lieberman och hans kollegor visade något anmärkningsvärt i en studie de kallade <em>”Putting Feelings Into Words”</em>. När människor satte ord på en svår känsla — bara namngav den — minskade aktiviteten i amygdalan, hjärnans larmcentral, mätbart. Samtidigt ökade aktiviteten i de mer reflekterande, reglerande delarna av pannloben. Att namnge en känsla är alltså inte bara att beskriva den. Det är att börja lugna den.</p>
+      <p>Det förklarar varför en oro som snurrar namnlös i huvudet känns oändlig, medan samma oro nedskriven på ett papper plötsligt får kanter, storlek, gränser. Det odefinierade är alltid större än det definierade. Så länge bördan saknar ord förblir den hela världen. Får den ord blir den en sak bland andra — något du bär, inte något du är.</p>
+      <button class="read-btn" onclick="reveal('c1s9',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S9: Before exercise -->
+    <div class="bsec hide" id="c1s9">
+      <h3>Innan du gör övningen</h3>
+      <p>Övningen du möter nu är enkel. Men enkel är inte detsamma som lätt.</p>
+      <p>Du behöver ingenting förutom ärlighet. Inte med mig — med dig själv. Det är den svårare av de två.</p>
+      <p>Forskning av psykologen James Pennebaker visar att det att skriva ned det vi bär på — verkligt, konkret, utan filter — har mätbara effekter på både mental och fysisk hälsa. Immunsystemet stärks. Kortisolnivåerna sjunker. Sömnkvaliteten förbättras.</p>
+      <p>Det är inte magi. Det är biologi. Hjärnan kan inte processera vad den inte namnger. När du skriver ned din börda — verkligen sätter ord på den — börjar nervsystemet att faktiskt hantera den istället för att bara hålla den.</p>
+      <p>Du behöver inte tro på något av detta för att det ska fungera. Du behöver bara vara villig att skriva ärligt en stund. Pennebakers försökspersoner skrev i bara femton till tjugo minuter, några dagar i rad — och effekterna gick att mäta långt senare. Så lite, och ändå så mycket.</p>
+      <p>Ta din tid. Inga rätta svar. Inget som behöver låta bra.</p>
+      <button class="read-btn" onclick="reveal('c1-ex',this)">Gå till övningen →</button>
+    </div>
+
+    <!-- EXERCISE 1 -->
+    <div class="bsec hide" id="c1-ex">
+      <div class="ex-card">
+        <div class="ex-num">✦</div>
+        <div class="ex-title">Överlämningslistan</div>
+        <p class="muted" style="margin-bottom:1.5rem;">Tillåt dig att vara helt ärlig. Det du skriver stannar hos dig.</p>
+
+        <div class="field-group">
+          <span class="field-label">
+            <span class="va">Vilka problem eller ansvar bär du just nu som är för stora för en person att lösa ensam?</span>
+            <span class="vd">Vilka personers känslor eller välmående bär du på — sådant du tagit in utan att bli ombedd?</span>
+            <span class="vv">Vilka åtaganden bär du av vana eller plikt — inte av genuint val? Vem bad dig egentligen om dem?</span>
+            <span class="vu">Vilka situationer, känslor eller frågor rör du dig bort ifrån — och vad är du egentligen rädd att möta?</span>
+          </span>
+          <textarea class="field" id="c1-f1" placeholder="Skriv fritt — det behöver inte vara perfekt eller välformulerat..."></textarea>
+        </div>
+
+        <div class="divider"></div>
+        <p class="body" style="margin-bottom:.75rem;">
+          Läs igenom vad du skrivit. Dra ett mentalt streck. <strong>Vad — av allt detta — kan du faktiskt påverka idag?</strong> Skriv det enda svaret nedan.
+        </p>
+        <div class="field-group">
+          <span class="field-label">Den enda sak jag faktiskt kontrollerar idag:</span>
+          <textarea class="field" id="c1-f2" style="min-height:70px;" placeholder="Bara en sak. Det räcker."></textarea>
+        </div>
+
+        <div class="divider"></div>
+        <div class="field-group">
+          <span class="field-label">En mening om det tyngsta du bär — skriven med ömhet mot dig själv:</span>
+          <textarea class="field" id="c1-f3" style="min-height:80px;" placeholder='"Det tyngsta jag bär just nu är... och jag förstår varför det är tungt."'></textarea>
+        </div>
+
+        <div style="margin-top:1.5rem;">
+          <button class="btn btnp" onclick="completeChapter(1)">Slutför Kapitel 1 →</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /book-wrap -->
+</div><!-- /sc-ch1 -->
+
+<!-- CH1 COMPLETE -->
+<div class="sc" id="sc-ch1-done">
+  <div class="bar"><div class="logo"><div class="logo-dot"></div>Kalibrerad</div></div>
+  <div class="ctr" style="text-align:center;">
+    <span style="font-size:3rem;display:block;margin-bottom:1rem;">🎯</span>
+    <p class="overline">Kapitel 1 slutfört</p>
+    <h2 class="h2">Din dashboard har uppdaterats</h2>
+    <p class="lead" style="max-width:420px;margin:0 auto 1.5rem;">
+      Ditt stressprotokoll och morgonrutin är nu genererade baserat på din profil och din livssituation.
+    </p>
+    <div style="max-width:380px;width:100%;margin:0 auto 1.5rem;display:flex;flex-direction:column;gap:.6rem;">
+      <div class="unlock-item lit">
+        <div class="unlock-icon">🌅</div>
+        <div><div class="unlock-title">Morgonprotokoll upplåst</div><div class="unlock-sub">Anpassat för din profil och situation</div></div>
+      </div>
+      <div class="unlock-item lit">
+        <div class="unlock-icon">📿</div>
+        <div><div class="unlock-title">Dhikr-plan upplåst</div><div class="unlock-sub">Hasbiyallāh — din dagliga överlämningspraktik</div></div>
+      </div>
+      <div class="unlock-item lit">
+        <div class="unlock-icon">💪</div>
+        <div><div class="unlock-title">Träningsplan upplåst</div><div class="unlock-sub">Anpassad för din energinivå och profil</div></div>
+      </div>
+    </div>
+    <div class="brow" style="justify-content:center;">
+      <button class="btn btnp" onclick="go('sc-ch2')">Börja Kapitel 2 →</button>
+      <button class="btn btns" onclick="go('sc-dashboard')">Visa dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHAPTER 2 -->
+<div class="sc" id="sc-ch2">
+  <div class="bar">
+    <div class="logo"><div class="logo-dot"></div>Kalibrerad</div>
+    <button class="btn btng bsm" onclick="go('sc-dashboard')">Dashboard</button>
+  </div>
+  <div class="book-wrap">
+    <div class="ch-label">Kapitel 2</div>
+    <div class="ch-title">The Cartography of the Self</div>
+    <div class="ch-sub">Fem territorier — och kartan ingen lärde dig rita</div>
+
+    <!-- S1 -->
+    <div class="bsec" id="c2s1">
+      <p>Vi spenderar år på att lära oss kartlägga världen utanför oss. Vi studerar ämnen, lär oss yrken, navigerar system och organisationer och relationer. Vi är experter på att förstå det yttre.</p>
+      <p>Men det inre — det okända landet i oss själva — det lämnas ofta outforskat.</p>
+      <p>Inte av lättja. Av rädsla. Av brist på kartor. Av en kultur som belönar prestation och bestraffar inåtvändhet. Av att vi lärt oss att "gå vidare" hellre än att stanna upp.</p>
+      <p>Och så lever vi med en märklig paradox: vi är den enda person vi aldrig lämnar — vi följer med oss överallt, dygnet runt, år efter år — och ändå är vi ofta den person vi känner minst.</p>
+      <p>Det här kapitlet handlar om att börja rita kartan. Inte för att bli perfekt. Utan för att en person som förstår sina egna territorier kan navigera dem. Kan välja istället för att reagera. Kan fråga sig <em>varför</em> — och få ett ärligt svar.</p>
+      <button class="read-btn" onclick="reveal('c2s2',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S2: Verse -->
+    <div class="bsec hide" id="c2s2">
+      <div class="sec-sep"><div class="sep-line"></div><div class="sep-glyph">✦</div><div class="sep-line"></div></div>
+      <div class="verse-blk">
+        <div class="verse-ar">وَفِي أَنفُسِكُمْ ۚ أَفَلَا تُبْصِرُونَ</div>
+        <div class="verse-sv">"Och i er själva — ser ni inte?"</div>
+        <div class="verse-ref">Adh-Dhāriyāt 51:21</div>
+      </div>
+      <p>Koranen frågar rakt ut. Inte anklagande — undrande. Som en vän som sitter mitt emot dig och frågar: <em>ser du dig själv egentligen?</em></p>
+      <p>Det är en av de vackraste frågorna som ställts. Och en av de svåraste att svara ärligt på.</p>
+      <p>Självkännedom är inte navel-gazing. Det är inte svaghet eller självupptagenhet. Det är den mest praktiska formen av intelligens som finns. En person som förstår sina mönster kan bryta dem. En person som förstår sina triggers kan pausa innan de reagerar. En person som känner sina territorier vet var de är starka — och var de behöver hjälp.</p>
+      <p>Det är skillnaden på att leva sitt liv — och att reagera på det.</p>
+      <button class="read-btn" onclick="reveal('c2s3',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S3: Five territories -->
+    <div class="bsec hide" id="c2s3">
+      <h3>De fem territorierna</h3>
+      <p>Tänk på ditt inre som ett land med fem distinkta regioner. Du lever i alla fem — men du spenderar förmodligen 80% av din tid i en eller två av dem, och besöker knappt de andra.</p>
+      <p><strong style="color:var(--ts);">Kroppen</strong> — det fysiska territoriet. Inte bara hur du ser ut, utan hur du känner dig inifrån. Spänningen i axlarna. Tätheten i bröstet. Energin, eller bristen på den. Kroppen håller historien du inte alltid kan formulera i ord. Den minns vad sinnet försökt glömma.</p>
+      <p><strong style="color:var(--ts);">Sinnet</strong> — det kognitiva territoriet. Tankar, övertygelser, berättelser, analyser. Sinnet är din karttecknare — men kartan är inte landskapet. Sinnet berättar <em>om</em> verkligheten, men förväxlar ofta sin berättelse med sanningen.</p>
+      <p><strong style="color:var(--ts);">Känslolivet</strong> — det emotionella territoriet. Inte det du tänker att du känner. Det du faktiskt känner — under ord, under kontroll, under rationalisering. Det svårare och mer äkta lagret.</p>
+      <p><strong style="color:var(--ts);">Anden</strong> — det meningsbärande territoriet. Syfte. Värderingar. Koppling till något större än dig själv. Det som gör att du vill stiga ur sängen — eller inte. Det som avgör om ett framgångsrikt liv faktiskt känns meningsfullt.</p>
+      <p><strong style="color:var(--ts);">Skuggan</strong> — det omedvetna territoriet. Mönster du inte ser i dig själv men som styr dig. Reflexer du inte valt. Delar av dig som du för länge sedan bestämde dig för att inte visa världen — och glömde att du gömt dem.</p>
+      <button class="read-btn" onclick="reveal('c2s4',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S4: Body -->
+    <div class="bsec hide" id="c2s4">
+      <h3>Kroppen som karta</h3>
+      <p>Din kropp pratar med dig hela tiden. Du har lärt dig att inte lyssna.</p>
+      <p>Det är inte din skuld. Vi lever i en kultur som prioriterar produktivitet framför närvaro, prestation framför perception. Att ta tid att känna efter — att faktiskt notera vad som händer inuti — det kodas som ineffektivitet.</p>
+      <p>Men kroppen vet saker som sinnet inte vet. Den reagerar på hot innan du hinner tänka. Den registrerar vad som känns rätt — och vad som inte gör det — innan din rationella hjärna hunnit konstruera en förklaring.</p>
+      <p>Neurobiologen Antonio Damasio visade i sin forskning att patienter med skador på de delar av hjärnan som kopplar kropp och emotion till beslutsfattande — dessa patienter kunde fortfarande tänka logiskt, men kunde inte fatta bra beslut. De saknade den kroppsliga signalen som säger <em>detta känns rätt</em> eller <em>detta känns fel</em>.</p>
+      <p>Din kropp är inte ett fordon för ditt huvud. Den är en informationskälla. Att lyssna på den är inte svaghet. Det är intelligens.</p>
+
+      <div class="pblock va"><p><strong>Analytikern och kroppen:</strong> Du lever i ditt huvud. Kroppen är ofta det sista du lyssnar på — och det gör dig blind för viktig information. Spänningen i käken, tätheten i bröstet: det är data. Börja behandla det som sådant.</p></div>
+      <div class="pblock vd"><p><strong>Diplomaten och kroppen:</strong> Du känner andras energi i din kropp. Men vet du hur din egen kropp känns — när ingen annan finns i rummet? Det är övningen: att skilja på ditt eget och det du tagit in utifrån.</p></div>
+      <div class="pblock vv"><p><strong>Väktaren och kroppen:</strong> Du håller kroppen i schack. Du fungerar trots trötthet, trots smärta, trots spänning. Men kroppen håller räkning. Det den bär idag visar sig imorgon, nästa år, ett decennium framåt.</p></div>
+      <div class="pblock vu"><p><strong>Utforskaren och kroppen:</strong> Du är förmodligen mer kroppsnärvarande än de flesta — du lever i upplevelsen. Men den djupare kroppslyssningen — den som frågar vad du faktiskt behöver, inte vad som känns spännande — det är en annan övning.</p></div>
+      <button class="read-btn" onclick="reveal('c2s5',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S5: Mind -->
+    <div class="bsec hide" id="c2s5">
+      <h3>Sinnets berättelser</h3>
+      <p>Sinnet är en berättelsemaskin. Det skapar narrativ av allt som händer — och gör det med en hastighet och övertygelse som får oss att glömma att det är berättelser, inte fakta.</p>
+      <p><em>De respekterar mig inte.</em> <em>Jag räcker inte till.</em> <em>Om jag inte håller ihop det faller allt sönder.</em> <em>Ingen förstår mig egentligen.</em></p>
+      <p>Dessa berättelser känns sanna. De har känts sanna länge. Men känslan av sanning är inte bevis på sanning.</p>
+      <p>Kognitiv beteendeterapi bygger på en enkel men revolutionerande insikt: <em>tanken är inte verkligheten.</em> Tankarna är modeller av verkligheten — ibland träffsäkra, ibland inte. Och vi kan undersöka dem istället för att automatiskt tro på dem.</p>
+      <p>Frågan att ställa till dina berättelser är inte "är detta sant?" — för sinnet svarar alltid ja. Frågan är: <em>Tjänar den här berättelsen mig? Håller den mig kvar eller frigör den mig?</em></p>
+      <button class="read-btn" onclick="reveal('c2s6',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S6: Emotion + Spirit -->
+    <div class="bsec hide" id="c2s6">
+      <h3>Känslolivet och Anden</h3>
+      <p>Känslolivet är det territorium de flesta av oss vet minst om — inklusive de som tror att de är bra på känslor.</p>
+      <p>Vi förväxlar ofta <em>att prata om känslor</em> med att faktiskt känna dem. Men att sätta ord på en känsla och att låta den faktiskt passera genom kroppen — det är två vitt skilda saker. Det förra är kognition. Det senare är integration.</p>
+      <p>En känsla som inte tillåts vara — som trycks ned, rationaliseras bort, eller begravas under produktivitet — försvinner inte. Den lagras. I kroppen. I mönster. I reaktioner som förvånar oss med sin intensitet.</p>
+      <p>Sedan finns Anden. Det territoriet som handlar om mening. Inte religion nödvändigtvis — men det som ger ditt liv riktning bortom det omedelbara. Vad du lever <em>för</em>, inte bara vad du lever <em>av</em>.</p>
+      <p>Viktor Frankl, som överlevde Auschwitz och grundade logoterapin, sa: <em>de som har ett varför att leva klarar nästan vilket hur som helst.</em> Anden är varför-territoriet. Och när vi tappar kontakten med det — känner vi en hunger som ingen mängd prestation kan mätta.</p>
+      <button class="read-btn" onclick="reveal('c2s7',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S7: Shadow -->
+    <div class="bsec hide" id="c2s7">
+      <h3>Skuggan — det vi gömt</h3>
+      <p>Carl Jung kallade det <em>skuggan</em> — de delar av oss vi förnekat, undantryckt, eller bestämt oss för att inte vara. Det är inte de delar vi är rädda att visa världen. Det är de delar vi är rädda att visa oss själva.</p>
+      <p>Skuggan formar sig tidigt. Som barn lär vi oss snabbt vad som är acceptabelt att visa: i din familj, i din kultur, i din omgivning. Vi lär oss att kontrollera det oacceptabla — ilska, sårbarhet, behov, stolthet, ambition, sexualitet, sorg — och trycker undan det i skuggans territorium.</p>
+      <p>Men det försvinner inte. Det lever vidare och styr oss underifrån. Det visar sig i det som provocerar oss oproportionerligt. I det vi avskyr hos andra — som ofta är det vi inte tillåter oss själva. I reaktioner som känns större än situationen.</p>
+      <p>Jung sa: <em>tills du gör det omedvetna medvetet, styr det ditt liv och du kallar det ödet.</em></p>
+      <p>Att besöka skuggan kräver mod. Det är inte ett territorium för attack eller skam — utan för nyfiken utforskning. Vad gömt jag undan som faktiskt är en del av mig? Vad har jag bestraffat mig själv för att vara — som kanske är en styrka i fel sammanhang?</p>
+
+      <div class="pblock va"><p><strong>Analytikerns skugga</strong> innehåller ofta sårbarhet, behov av bekräftelse och emotionellt beroende — saker som felt "ologiska" och därför gömts. Men den innehåller också en längtan efter att bara vara — utan att prestera eller bevisa.</p></div>
+      <div class="pblock vd"><p><strong>Diplomatens skugga</strong> innehåller ofta ilska, självhävdelse och egna behov — saker som felt "otäcka" eller "egoistiska". Men skuggan innehåller också en vild, opåverkad del av dig som inte är formad av andras behov.</p></div>
+      <div class="pblock vv"><p><strong>Väktarens skugga</strong> innehåller ofta frihet, spontanitet och "nej" — saker som felt irresponsabla. Men skuggan innehåller också en del av dig som vill existera utan att behöva motivera det med nytta.</p></div>
+      <div class="pblock vu"><p><strong>Utforskarens skugga</strong> innehåller ofta djup, sårbarhet och stillhet — saker som felt som att "fastna". Men skuggan innehåller också en längtan efter att bli sedd på riktigt, inte bara upplevas.</p></div>
+      <button class="read-btn" onclick="reveal('c2s8',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S8: Neuroplasticity -->
+    <div class="bsec hide" id="c2s8">
+      <h3>Kartan kan ritas om</h3>
+      <p>Här är det hoppfulla: hjärnan är plastisk.</p>
+      <p>Neuroplasticitet är ett av de viktigaste fynden inom modern neurovetenskap: hjärnan kan förändras. Hela livet. Varje gång du gör något nytt, tänker en ny tanke, besöker ett obekant territorium — bildas nya kopplingar. Gamla banor försvagas. Nya stärks.</p>
+      <p>Det du aldrig gjort kan bli en vana. Det du alltid gjort kan slutas. Den du tror att du är — är delvis ett mönster av upprepning, inte ett evigt öde.</p>
+      <p>Men förändring kräver att du vet <em>var</em> du är. Du kan inte navigera utan karta. Och det är vad den här övningen handlar om: att rita din karta — ärligt, konkret, utan att döma det du ser.</p>
+      <p>En karta är inte en dom. Den är ett verktyg.</p>
+      <button class="read-btn" onclick="reveal('c2s9',this)">Fortsätt läsa ↓</button>
+    </div>
+
+    <!-- S9: Situation adaptive + bridge -->
+    <div class="bsec hide" id="c2s9">
+      <h3>Din karta just nu</h3>
+      <div class="pblock sw"><p>I en pressad arbetssituation tenderar vi att leva ännu mer i Sinnet — analyser, planer, lösningar — och ännu mindre i Kroppen och Känslolivet. Det territorium som oftast försummas när pressen är hög är Anden: vad du faktiskt lever för, bortom prestationen.</p></div>
+      <div class="pblock sf"><p>I en komplex familjesituation lever många i Känslolivet på andras villkor — du är känsligt inställd på alla andra i systemet. Det territorium du troligtvis besöker minst är Skuggan: det du bär från din egen historia, formad av din familj, som du nu omedvetet för vidare.</p></div>
+      <div class="pblock sp"><p>I en identitetskris eller meningssökande befinner du dig troligtvis i ett mellanrum — du har lämnat ett gammalt territorium men inte hittat det nya. Det är en av de mest smärtsamma men också mest transformativa platserna att vara på. Du är inte vilse. Du är på väg.</p></div>
+      <div class="pblock st"><p>I en stor livsövergång är kartan ofta oklar. Landmärken du navigerade efter finns inte längre. Det är naturligt att känna desorientering. Övningen nu handlar om att rita om kartan — inte att hitta tillbaka till det gamla.</p></div>
+      <div class="pblock sg"><p>I sorg är alla territorier påverkade. Kroppen bär det. Sinnet snurrar. Känslolivet svämmar över eller stänger av. Anden ifrågasätts. Skuggan väcks. Att kartlägga sig själv i sorg kräver extra varsambhet — gör övningen i ditt eget tempo.</p></div>
+      <p>Övningen du möter nu ber dig besöka varje territorium med nyfikenhet. Inte för att fixa dem. Utan för att se dem.</p>
+      <button class="read-btn" onclick="reveal('c2-ex',this)">Gå till övningen →</button>
+    </div>
+
+    <!-- EXERCISE 2 -->
+    <div class="bsec hide" id="c2-ex">
+      <div class="ex-card">
+        <div class="ex-num">✦</div>
+        <div class="ex-title">Kartlägg dina fem territorier</div>
+        <p class="muted" style="margin-bottom:1.5rem;">Var ärlig om var du faktiskt befinner dig — inte var du önskar att du vore.</p>
+
+        <div class="field-group">
+          <span class="field-label">🏃 Kroppen — Vad signalerar din kropp just nu? Var sitter spänningen, tröttheten, eller styrkan?</span>
+          <textarea class="field" id="c2-body" placeholder="T.ex.: Axlarna är alltid spända. Jag sover 6 timmar men vaknar aldrig utvilad..."></textarea>
+        </div>
+        <div class="field-group">
+          <span class="field-label">🧠 Sinnet — Vilken berättelse spelar om och om? Vad övertalar du dig om — och vem är du övertygad att du måste vara?</span>
+          <textarea class="field" id="c2-mind" placeholder="T.ex.: Jag berättar för mig att om jag bara jobbar hårdare så löser det sig..."></textarea>
+        </div>
+        <div class="field-group">
+          <span class="field-label">❤️ Känslolivet — Vilken känsla undviker du mest? Vad känner du under frustrationen, stressen, eller tröttheten?</span>
+          <textarea class="field" id="c2-emotion" placeholder="T.ex.: Under irritationen finns egentligen en rädsla för att inte räcka till..."></textarea>
+        </div>
+        <div class="field-group">
+          <span class="field-label">✦ Anden — Vad ger ditt liv mening just nu? Vad saknar du som en gång var viktigt?</span>
+          <textarea class="field" id="c2-spirit" placeholder="T.ex.: Jag saknar känslan av att det jag gör faktiskt spelar roll för någon..."></textarea>
+        </div>
+        <div class="field-group">
+          <span class="field-label">🌑 Skuggan — Vad irriterar dig mest hos andra? (Det är ofta en spegel.) Vad tillåter du dig inte att vara?</span>
+          <textarea class="field" id="c2-shadow" placeholder="T.ex.: Jag irriteras av folk som aldrig ber om hjälp — kanske för att jag aldrig gör det själv..."></textarea>
+        </div>
+        <div class="divider"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+          <div class="field-group" style="margin:0;">
+            <span class="field-label">Jag lever mest i territoriet:</span>
+            <textarea class="field" id="c2-dom" style="min-height:60px;" placeholder="..."></textarea>
+          </div>
+          <div class="field-group" style="margin:0;">
+            <span class="field-label">Jag undviker territoriet:</span>
+            <textarea class="field" id="c2-avoid" style="min-height:60px;" placeholder="..."></textarea>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem;">
+          <button class="btn btnp" onclick="completeChapter(2)">Slutför Kapitel 2 →</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /book-wrap -->
+</div><!-- /sc-ch2 -->
+
+<!-- CH2 COMPLETE -->
+<div class="sc" id="sc-ch2-done">
+  <div class="bar"><div class="logo"><div class="logo-dot"></div>Kalibrerad</div></div>
+  <div class="ctr" style="text-align:center;">
+    <span style="font-size:3rem;display:block;margin-bottom:1rem;">🗺️</span>
+    <p class="overline">Kapitel 2 slutfört</p>
+    <h2 class="h2">Din självkarta är skapad</h2>
+    <p class="lead" style="max-width:420px;margin:0 auto 1.5rem;">Din karta över de fem territorierna och ditt dominerande mönster är nu tillagt i din dashboard.</p>
+    <div style="max-width:380px;width:100%;margin:0 auto 1.5rem;display:flex;flex-direction:column;gap:.6rem;">
+      <div class="unlock-item lit"><div class="unlock-icon">🗺️</div><div><div class="unlock-title">Självkarta upplåst</div><div class="unlock-sub">Dina fem territorier i din dashboard</div></div></div>
+      <div class="unlock-item lit"><div class="unlock-icon">🎯</div><div><div class="unlock-title">Fokusområden upplåsta</div><div class="unlock-sub">Anpassade för ditt dominerande mönster</div></div></div>
+    </div>
+    <button class="btn btnp" onclick="go('sc-dashboard')">Öppna din dashboard →</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="sc" id="sc-dashboard">
+  <div class="dl">
+    <aside class="dside">
+      <div class="db-brand"><div class="db-mark">K</div><div class="db-name">Kalibrerad</div></div>
+      <div class="nsec">
+        <div class="nlbl">Navigering</div>
+        <button class="ni on" onclick="dnav('dd-today',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Idag
+        </button>
+        <button class="ni" onclick="dnav('dd-journey',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Resa
+        </button>
+        <button class="ni" onclick="dnav('dd-proto',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Protokoll
+        </button>
+        <button class="ni" onclick="dnav('dd-profile',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil
+        </button>
+      </div>
+      <div class="sbot">
+        <button class="icon-btn" onclick="toggleTheme()" style="width:100%;border-radius:var(--rsm);justify-content:center;font-size:.78rem;gap:.4rem;color:var(--tm);margin-bottom:.6rem;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>Byt tema
+        </button>
+        <div class="su">
+          <div class="sav" id="d-av">A</div>
+          <div><div class="sun">Ali</div><div class="sut" id="d-type-lbl">—</div></div>
+        </div>
+      </div>
+    </aside>
+    <main class="dmain">
+      <div class="din">
+
+        <!-- IDAG -->
+        <div class="dsc on" id="dd-today">
+          <div class="dhero">
+            <div class="hl">
+              <div class="hhi" id="d-hello">Välkommen</div>
+              <div class="hht" id="d-hero-t">Din resa börjar</div>
+              <div class="hhs" id="d-hero-s">Slutför kapitel för att bygga din dashboard</div>
+            </div>
+            <div class="hscore">
+              <div class="hnum" id="d-score">0</div>
+              <div class="hlbl">Dagsscore</div>
+            </div>
+          </div>
+          <div class="srow">
+            <div class="stat"><div class="slbl">Kapitel</div><div class="sval" id="d-ch-cnt">0/10</div><div class="ssub">Slutförda</div></div>
+            <div class="stat"><div class="slbl">Dag i rad</div><div class="sval acc-t">1</div><div class="ssub">🔥 streak</div></div>
+            <div class="stat"><div class="slbl">Aktiviteter</div><div class="sval" id="d-act-cnt">0/7</div><div class="ssub">Idag</div></div>
+          </div>
+          <div class="sechd">Dagens aktiviteter</div>
+          <div class="tgrid" id="d-tiles"></div>
+          <div id="d-no-ch" style="text-align:center;padding:2rem;color:var(--tm);">
+            <p>Slutför Kapitel 1 för att låsa upp dina dagliga aktiviteter.</p>
+            <button class="btn btns bsm" style="margin-top:.75rem;" onclick="go('sc-ch1')">Börja Kapitel 1 →</button>
+          </div>
+        </div>
+
+        <!-- RESA -->
+        <div class="dsc" id="dd-journey">
+          <div class="pt">Din resa</div>
+          <div class="ps" id="d-j-sub">0 av 10 kapitel slutförda</div>
+          <div class="sechd">Kapitelöversikt</div>
+          <div class="cht" id="d-ch-track"></div>
+          <div class="sechd" style="margin-top:1.2rem;">Dashboard-populering</div>
+          <div class="card" id="d-unlock-list" style="padding:1rem 1.25rem;"></div>
+          <div id="d-insights" style="margin-top:1.4rem;"></div>
+        </div>
+
+        <!-- PROTOKOLL -->
+        <div class="dsc" id="dd-proto">
+          <div class="pt">Dina protokoll</div>
+          <div id="d-proto-body">
+            <div style="text-align:center;padding:2rem;color:var(--tm);">
+              <p>Slutför Kapitel 1 för att generera ditt personliga protokoll.</p>
+              <button class="btn btns bsm" style="margin-top:.75rem;" onclick="go('sc-ch1')">Börja Kapitel 1 →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFIL -->
+        <div class="dsc" id="dd-profile">
+          <div class="pt">Din profil</div>
+          <div class="ps">Baserad på din 16Personalities-kartläggning och livsfas</div>
+          <div class="card glow" style="margin-bottom:1rem;text-align:center;">
+            <div style="font-size:2.3rem;margin-bottom:.3rem;" id="dp-g">✦</div>
+            <div style="font-family:var(--fd);font-weight:800;font-size:1.9rem;color:var(--acc);letter-spacing:-.04em;" id="dp-t">—</div>
+            <div style="font-weight:600;color:var(--ts);margin:.2rem 0;" id="dp-n"></div>
+            <div style="font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);margin-bottom:.6rem;" id="dp-gr"></div>
+            <div class="trait-wrap" id="dp-tr" style="justify-content:center;"></div>
+          </div>
+          <div class="card" style="margin-bottom:.75rem;"><p class="body" id="dp-desc"></p></div>
+          <div class="card acc" style="margin-bottom:1rem;"><div class="sechd">Din livssituation</div><p class="body" id="dp-sit"></p></div>
+          <button class="btn btns bsm" onclick="go('sc-ch1')">← Tillbaka till boken</button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+  <nav class="mobnav">
+    <button class="mi on" onclick="dnav('dd-today',this)" id="mn-t"><div class="miw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><span>Idag</span></button>
+    <button class="mi" onclick="dnav('dd-journey',this)" id="mn-j"><div class="miw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div><span>Resa</span></button>
+    <button class="mi" onclick="dnav('dd-proto',this)" id="mn-p"><div class="miw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><span>Protokoll</span></button>
+    <button class="mi" onclick="dnav('dd-profile',this)" id="mn-pr"><div class="miw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span>Profil</span></button>
+  </nav>
+</div>
+
+<script>
+/* ════════════════════════════════
+   STATE
+════════════════════════════════ */
+const S = {
+  // Phase 1 (MBTI dimensions scored 0-4, >2 = positive)
+  p1: [], p1idx: 0,
+  EI:0, NS:0, TF:0, JP:0,  // scores (E+/N+/T+/J+ = higher)
+  type:'', profile:'',
+  // Phase 2
+  p2: [], p2idx: 0,
+  situation:'', want:'', duration:'', tried:'', energy:3,
+  // Progress
+  ch1:false, ch2:false,
+};
+
+/* ════════════════════════════════
+   PHASE 1 — 15 PERSONALITY QUESTIONS
+════════════════════════════════ */
+const P1Q = [
+  // E/I × 4
+  {dim:'EI', dir:1, q:'Efter en lång och tyngre vecka — vad låter mest lockande?',
+   opts:[{h:'Middag med vänner',d:'Människor, samtal och liv runt dig laddar energin tillbaka.',v:2},
+         {h:'Bara du och en nära person',d:'Djupt samtal, lugn och närvaro med någon du litar på.',v:1},
+         {h:'Helt ensam hemma',d:'Tystnad, rum att andas och ingen som behöver något av dig.',v:-1},
+         {h:'Ensam i naturen',d:'Rörelse och stillhet — men utan sociala krav.',v:-2}]},
+  {dim:'EI', dir:1, q:'I ett viktigt möte med nya människor — hur agerar du naturligt?',
+   opts:[{h:'Tar initiativ tidigt',d:'Presenterar dig, ställer frågor, bygger kontakt.',v:2},
+         {h:'Deltar aktivt men väntar på rätt läge',d:'Du bidrar med substans när du funnit din plats.',v:1},
+         {h:'Lyssnar mer än pratar',d:'Du observerar, analyserar, och väljer dina ord noggrant.',v:-1},
+         {h:'Föredrar att inte vara där',d:'Nya konstellationer kostar dig energi snarare än ger den.',v:-2}]},
+  {dim:'EI', dir:1, q:'Din bästa idé dyker ofta upp när du:',
+   opts:[{h:'Diskuterar med andra',d:'Samtalet tänder tanken — du tänker högt och i relation.',v:2},
+         {h:'Promenerar och pratar med någon',d:'Rörelse och dialog låser upp kreativiteten.',v:1},
+         {h:'Sitter ensam och skriver',d:'Tystnaden ger dig utrymmet att tänka klart.',v:-1},
+         {h:'Vaknar mitt i natten',d:'Sinnet arbetar bäst utan störningar.',v:-2}]},
+  {dim:'EI', dir:1, q:'Din telefon ringer från ett okänt nummer. Din naturliga reflex är:',
+   opts:[{h:'Svara direkt — kan vara något intressant',d:'Nyfiken och öppen för vad som kan komma.',v:2},
+         {h:'Svara, men lite tveksamt',d:'Det stör, men du svarar ändå.',v:1},
+         {h:'Låta det ringa — texta om det är viktigt',d:'Du föredrar att styra kommunikationen.',v:-1},
+         {h:'Blockera om de ringer igen',d:'Ovälkommen kontakt är ett intrång.',v:-2}]},
+  // N/S × 4
+  {dim:'NS', dir:1, q:'När du möter ett nytt ämne eller en ny idé dras du mer till:',
+   opts:[{h:'Vad det kan innebära — möjligheterna',d:'Det stora mönstret, sambanden, var det leder.',v:2},
+         {h:'Hur det relaterar till vad du redan vet',d:'Du bygger förståelsen utifrån existerande ramar.',v:1},
+         {h:'Hur det fungerar i praktiken',d:'Konkreta exempel och tillämpningar',v:-1},
+         {h:'Fakta och bevis bakom påståendet',d:'Du vill se källorna, datan, det verifierbara.',v:-2}]},
+  {dim:'NS', dir:1, q:'Du litar mest på:',
+   opts:[{h:'Din intuition — magkänslan vet saker intellektet inte kan formulera',d:'',v:2},
+         {h:'Mönsterigenkänning från erfarenhet',d:'Du ser var detta leder för att du sett liknande förut.',v:1},
+         {h:'Vad du kan observera direkt',d:'Det konkreta och verifierbara.',v:-1},
+         {h:'Data och logiska slutledningar',d:'Strukturerad analys ger bättre svar än känsla.',v:-2}]},
+  {dim:'NS', dir:1, q:'I ett samtal dras du naturligt mot:',
+   opts:[{h:'"Vad tror du om framtiden för..."',d:'Spekulativa, visionära diskussioner.',v:2},
+         {h:'"Vad skulle kunna vara annorlunda om..."',d:'Hypotetiska scenarion och alternativa verkligheter.',v:1},
+         {h:'"Hur fungerar det egentligen?"',d:'Mekanismer, processer, detaljer.',v:-1},
+         {h:'"Vad hände faktiskt?"',d:'Konkreta händelser, exakt vad som sades och gjordes.',v:-2}]},
+  {dim:'NS', dir:1, q:'När du planerar ett projekt börjar du med:',
+   opts:[{h:'Visionen — vad det kunde bli',d:'Det stora målet och känslan av det färdiga.',v:2},
+         {h:'Strategin — hur delarna hänger ihop',d:'Strukturen och flödet innan detaljerna.',v:1},
+         {h:'Steg ett — vad som konkret görs först',d:'Praktisk start utan att fastna i teorin.',v:-1},
+         {h:'Resurserna — vad du faktiskt har att jobba med',d:'Realistisk inventering av läget.',v:-2}]},
+  // T/F × 4
+  {dim:'TF', dir:1, q:'En nära vän delar ett beslut du anser felaktigt. Din naturliga reaktion:',
+   opts:[{h:'Ge direkt, ärlig feedback om riskerna',d:'De behöver höra sanningen, även om den är svår.',v:2},
+         {h:'Ställa frågor som hjälper dem tänka igenom det',d:'Guida tankeprocessen utan att ta över.',v:1},
+         {h:'Lyssna stödjande — de har rätt att fatta egna beslut',d:'Det är inte ditt att styra.',v:-1},
+         {h:'Stötta dem oavsett — relationen är viktigast',d:'Din roll är att vara där, inte att ha rätt.',v:-2}]},
+  {dim:'TF', dir:1, q:'Du fattar svåra beslut bäst genom att:',
+   opts:[{h:'Analysera för- och nackdelar systematiskt',d:'Logik och konsekvens leder till bäst utfall.',v:2},
+         {h:'Diskutera med någon du respekterar intellektuellt',d:'En klok utomstående syn hjälper.',v:1},
+         {h:'Sova på det och känna efter',d:'Känslan i kroppen vet ibland vad logiken missar.',v:-1},
+         {h:'Fråga vad som är rätt för alla berörda',d:'Beslut som skadar relationer är sällan rätt.',v:-2}]},
+  {dim:'TF', dir:1, q:'På jobbet värdesätter du mer:',
+   opts:[{h:'Kompetens och tydliga resultat',d:'Arbetet talar för sig självt.',v:2},
+         {h:'Struktur och rättvisa regler',d:'Tydliga förväntningar och konsekvent tillämpning.',v:1},
+         {h:'Samarbete och gott klimat',d:'Hur vi jobbar tillsammans påverkar vad vi åstadkommer.',v:-1},
+         {h:'Meningsfullhet och att folk mår bra',d:'Välmående och mening driver prestation mer än strukturer.',v:-2}]},
+  {dim:'TF', dir:1, q:'Någon kritiserar ditt arbete offentligt. Din inre reaktion är:',
+   opts:[{h:'Analysera om kritiken är korrekt — är den det, är det bra',d:'Riktig feedback är värdefull oavsett hur den levereras.',v:2},
+         {h:'Irritation över formatet, men nyfiken på innehållet',d:'Sättet var fel, men poängen kan vara viktig.',v:1},
+         {h:'Sårbarhet — du tar det personligt även om du försöker låta bli',d:'Kritik av arbetet känns som kritik av dig.',v:-1},
+         {h:'Omsorg för hur det påverkar gruppen och dynamiken',d:'Det offentliga formatet skadar relationerna.',v:-2}]},
+  // J/P × 3
+  {dim:'JP', dir:1, q:'Din idealiska fredag kväll är:',
+   opts:[{h:'Planerad sedan tisdag — du vet precis vad som händer',d:'Struktur ger trygghet och glädje.',v:2},
+         {h:'Löst planerad — en aktivitet men inget schema',d:'En riktning utan krav på exakthet.',v:1},
+         {h:'Öppen — du bestämmer i sista stund',d:'Flexibiliteten är poängen.',v:-1},
+         {h:'Improviserad — det bästa händer spontant',d:'Spontaniteten är energin.',v:-2}]},
+  {dim:'JP', dir:1, q:'Ofärdiga projekt och öppna loopar:',
+   opts:[{h:'Stör mig påtagligt — jag vill ha dem avslutade',d:'Oavslutade saker tar mental energi.',v:2},
+         {h:'Påminner mig om att jag borde ta tag i dem',d:'Lite störande men hanterbart.',v:1},
+         {h:'Är en naturlig del av livet — de flesta saker är pågående',d:'Avslutning är inte alltid nödvändig.',v:-1},
+         {h:'Ger mig frihet — jag håller alternativen öppna',d:'Ofärdigt är flexibelt.',v:-2}]},
+  {dim:'JP', dir:1, q:'Du har ett viktigt projekt med deadline om tre veckor. Du:',
+   opts:[{h:'Lägger upp en plan direkt och börjar jobba metodiskt',d:'Strukturerat och tidigt — undviker stress.',v:2},
+         {h:'Har en grov plan och checkar av löpande',d:'Lagom struktur utan att styras av schema.',v:1},
+         {h:'Vet ungefär vad som ska göras och börjar när det känns rätt',d:'Intuitiv process, bättre när inspiration finns.',v:-1},
+         {h:'Gör ditt bästa arbete under press — väntar till sista veckan',d:'Deadlinen är motorn.',v:-2}]},
+];
+
+/* ════════════════════════════════
+   PHASE 2 — 15 LIFE-PHASE QUESTIONS
+════════════════════════════════ */
+const P2Q = [
+  {key:'phase', q:'Vilket av dessa beskriver bäst var du befinner dig i livet just nu?',
+   opts:[{h:'Bygger grunden',d:'Tidigt i karriären, relationer eller eget liv. Hittar min riktning.',v:'early'},
+         {h:'I prestationsfasen',d:'Karriär och ansvar på topp. Levererar, bevisar, juggling.',v:'achieve'},
+         {h:'Ifrågasätter meningen',d:'Yttre framgång men inre tomhet. "Är detta verkligen allt?"',v:'purpose'},
+         {h:'I en stor förändring',d:'Något avslutat eller i förändring — jobb, relation, hälsa, identitet.',v:'transition'}]},
+  {key:'weight', q:'Vad väger tyngst just nu?',
+   opts:[{h:'Jobbet och karriären',d:'Press, förväntningar, prestation, konstant leverans.',v:'work'},
+         {h:'Familjen och relationerna',d:'Komplexa dynamiker, konflikter eller ensamhet i närheten.',v:'family'},
+         {h:'Min känsla av identitet och mening',d:'Vem är jag egentligen? Lever jag mitt eget liv?',v:'purpose'},
+         {h:'En förlust eller stor förändring',d:'Något har förändrats och jag har inte landat ännu.',v:'transition'}]},
+  {key:'duration', q:'Hur länge har du burit det du bär?',
+   opts:[{h:'Det här är relativt nytt — månader',d:'En tydlig förändring eller start på något svårt.',v:'new'},
+         {h:'Ett par år',d:'Det har varit en period nu.',v:'years'},
+         {h:'Länge — jag minns knappt annars',d:'Det här är ett djupt inrotat mönster.',v:'long'},
+         {h:'Hela mitt vuxna liv',d:'Det följde med från tidigt.',v:'always'}]},
+  {key:'want', q:'Om du fick välja — vad vill du känna om 90 dagar?',
+   opts:[{h:'Lättare — fri från det som tynger',d:'Lämna bördorna bakom mig.',v:'lighter'},
+         {h:'Tydligare — veta vem jag är och vart jag ska',d:'Klarhet i identitet och riktning.',v:'clearer'},
+         {h:'Starkare — mer energi och motståndskraft',d:'Kapacitet att möta livet.',v:'stronger'},
+         {h:'Lugnare — mindre ångest, mer fred',d:'Nervsystemet som inte är på konstant alarm.',v:'calmer'}]},
+  {key:'feel', q:'Hur mår du på insidan i vardagen, egentligen?',
+   opts:[{h:'Utmattad men fungerande',d:'Håller ihop men på minimal energi.',v:'exhausted'},
+         {h:'Orolig och stressad',d:'Konstant beredskap, svårt att slappna av.',v:'anxious'},
+         {h:'Tom eller frånkopplad',d:'Platt — saknar känslan av att vara riktigt levande.',v:'flat'},
+         {h:'Ömsom okej, ömsom tungt',d:'Varierar — bra dagar finns, men de tunga är tyngre.',v:'mixed'}]},
+  {key:'body', q:'Hur bär din kropp det du går igenom?',
+   opts:[{h:'Sömn som inte återhämtar',d:'Vaknar inte utvilad oavsett hur länge du sover.',v:'sleep'},
+         {h:'Konstant spänning — axlar, käke, bröst',d:'Kroppen håller det du inte satt ord på.',v:'tension'},
+         {h:'Lite energi och svårt att motivera till rörelse',d:'Kroppen är med på noterna men utan kraft.',v:'low'},
+         {h:'Kroppen klarar sig — det är sinnet som kämpar',d:'Fysiskt OK men mentalt tungt.',v:'mental'}]},
+  {key:'relation', q:'Hur ser dina närmaste relationer ut just nu?',
+   opts:[{h:'Jag känner mig genuint stöttad',d:'Det finns folk som ser mig och håller mig.',v:'supported'},
+         {h:'Ytliga — djupet saknas',d:'Många kontakter men inte riktigt sedd.',v:'shallow'},
+         {h:'Spänningar jag inte vet hur jag ska hantera',d:'Konflikter, avstånd eller svåra dynamiker.',v:'strained'},
+         {h:'Ensam på ett sätt som gör ont',d:'Ensamheten är påtaglig och viktig.',v:'lonely'}]},
+  {key:'spirit', q:'Hur kopplad känner du dig till något större än dig själv?',
+   opts:[{h:'Djupt — tro, gemenskap eller uppdrag guidar mig',d:'Det finns ett nav som håller.',v:'deep'},
+         {h:'Ibland — i vissa stunder finns kopplingen',d:'Ej konstant men inte borta.',v:'some'},
+         {h:'Vagt — jag vet att det borde finnas mer',d:'Saknar riktningen men kan inte sätta ord på det.',v:'vague'},
+         {h:'Inte alls — jag har tappat den tråden',d:'Meningen är frånvarande just nu.',v:'none'}]},
+  {key:'tried', q:'Vad har du redan prövat?',
+   opts:[{h:'Terapi eller coaching',d:'Professionellt stöd, mer eller mindre framgångsrikt.',v:'therapy'},
+         {h:'Böcker och podcasts',d:'Kunskap och insikter, ibland transformerande.',v:'books'},
+         {h:'Andlighet eller religion',d:'Bön, gemenskap, tro — ett förankrat fundament.',v:'spirit'},
+         {h:'Det här är mitt första steg',d:'Jag börjar nu.',v:'new'}]},
+  {key:'avoid', q:'Vad tenderar du att göra när livet blir riktigt tungt?',
+   opts:[{h:'Gå in i mitt huvud — analysera och planera',d:'Kontroll via tänkande.',v:'think'},
+         {h:'Bli tystare och dra mig undan',d:'Isolering som skydd.',v:'withdraw'},
+         {h:'Bli busigare — fler projekt och aktiviteter',d:'Rörelse som flykt.',v:'busy'},
+         {h:'Söka distraktioner — telefon, mat, underhållning',d:'Numba istället för att processa.',v:'numb'}]},
+  {key:'goal1', q:'Ditt viktigaste mål de närmaste 3 månaderna:',
+   opts:[{h:'Återfå energi och återhämtning',d:'Fylla på det som tömts.',v:'energy'},
+         {h:'Förstå mig själv bättre',d:'Mönster, beteenden, varför jag är som jag är.',v:'selfknow'},
+         {h:'Förbättra en specifik relation',d:'Något behöver läkas eller förändras i relationen.',v:'relation'},
+         {h:'Hitta riktning eller ny mening',d:'Veta vart och varför.',v:'direction'}]},
+  {key:'goal2', q:'Vad hindrar dig mest just nu?',
+   opts:[{h:'Jag vet inte var jag ska börja',d:'Otydlighet och överväldigande.',v:'unclear'},
+         {h:'Brist på tid och energi',d:'Det finns inte utrymme för förändring i nuläget.',v:'noenergy'},
+         {h:'Rädsla för vad förändring innebär',d:'Om jag förändras — vad händer med det jag byggt?',v:'fear'},
+         {h:'Gamla mönster jag inte lyckas bryta',d:'Jag vet vad jag borde göra men gör det ändå inte.',v:'patterns'}]},
+  {key:'strength', q:'Vad är du mest stolt över i dig själv just nu — trots allt?',
+   opts:[{h:'Att jag fortfarande håller ihop',d:'Motståndskraften trots allt.',v:'resilience'},
+         {h:'Att jag sökt hjälp och börjat här',d:'Modet att ta det första steget.',v:'courage'},
+         {h:'Att jag bryr mig om de runt mig',d:'Kärleken till andra är äkta, om än kostsam.',v:'care'},
+         {h:'Att jag inte gett upp mitt sökande',d:'Längtan efter mer är en styrka.',v:'seeking'}]},
+  {key:'ready', q:'Vad är du redo att göra annorlunda?',
+   opts:[{h:'Lägga ned det som inte är mitt att bära',d:'Överlämna det okontrollerbara.',v:'release'},
+         {h:'Lyssna mer på mig själv',d:'Behov, gränser, kropp.',v:'listen'},
+         {h:'Vara ärligare med hur jag mår',d:'Sluta säga "det är bra" när det inte är det.',v:'honest'},
+         {h:'Ta ett steg i taget — utan att veta hela vägen',d:'Agera trots osäkerheten.',v:'act'}]},
+  {key:'here', q:'Vad fick dig att öppna det här idag?',
+   opts:[{h:'Jag har nått en vändpunkt',d:'Någonting måste förändras — nu.',v:'breakpoint'},
+         {h:'En lugn röst som sa att det är dags',d:'Ingen kris, bara en tydlig inre känsla.',v:'quiet'},
+         {h:'Jag vill växa innan saker förvärras',d:'Proaktivt val, inte reaktion.',v:'proactive'},
+         {h:'Jag vet inte riktigt — men jag är här',d:'Det räcker. Att vara här räcker.',v:'unknown'}]},
+];
+
+/* ════════════════════════════════
+   PROFILE DATA
+════════════════════════════════ */
+const MBTI_N = {
+  INTJ:'Arkitekten',INTP:'Logikern',ENTJ:'Befälhavaren',ENTP:'Debattören',
+  INFJ:'Förespråkaren',INFP:'Medlaren',ENFJ:'Protagonisten',ENFP:'Kampanjaren',
+  ISTJ:'Logistikern',ISFJ:'Försvararen',ESTJ:'Chefen',ESFJ:'Konsulenten',
+  ISTP:'Virtuosen',ISFP:'Äventyraren',ESTP:'Företagaren',ESFP:'Entertainern'
+};
+
+const PROF = {
+  analytiker:{glyph:'⚙️',group:'Analytiker · NT',title:'Den strategiska tänkaren',
+    desc:'Du navigerar världen genom system och logik. Du ser mönster andra missar, planerar flera steg framåt och finner en djup glädje i att förstå hur saker hänger ihop. Din styrka är din förmåga att skapa klarhet i kaos. Din utmaning är att du tenderar att leva i ditt huvud på bekostnad av kroppen och känslolivet — de territorier som inte följer logik.',
+    traits:['Strategisk','Analytisk','Oberoende','Visionär'],
+    territory:'Sinnet',growth:'Känslolivet & Kroppen',
+    morning:[{i:'📿',t:'Hasbiyallāh × 33',d:'Med fokus på andningen. Varje repetition är ett tillfälle att överlämna ett scenario du försöker kontrollera i ditt sinne.'},
+             {i:'📓',t:'System-journaling (5 min)',d:'Skriv ett problem du bär. Skriv sedan: "Vad av detta är utanför min kontroll?" Dra ett streck.'},
+             {i:'🫁',t:'4-7-8 andning × 3',d:'In 4, håll 7, ut 8. Aktiverar parasympatiska nervsystemet — viktigt för dig som håller spänning i bröstet.'}],
+    training:[{d:'Mån',t:'Styrka',c:'tr'},{d:'Tis',t:'HIIT',c:'tr'},{d:'Ons',t:'Vila',c:'re'},
+              {d:'Tor',t:'Yin yoga',c:'li'},{d:'Fre',t:'Styrka',c:'tr'},{d:'Lör',t:'Promenad',c:'li'},{d:'Sön',t:'VILA',c:'re'}],
+    trnote:'Tyngd styrketräning kräver total närvaro — inga öppna loopar i sinnet. Avsluta alltid med 10 min yin yoga. Det är inte valbart.',
+    focus:[{i:'🧠',t:'Kognitiv överladdning',d:'Du håller för många öppna loopar. Varje vecka: välj EN prioritet. Resten är brus, inte ansvar.'},
+           {i:'🏃',t:'Tillbaka till kroppen',d:'Daglig rörelse är inte hälsorekommendation. Det är din sanity maintenance.'}]},
+
+  diplomat:{glyph:'🌊',group:'Diplomat · NF',title:'Den djupkännande sökaren',
+    desc:'Du navigerar världen genom mening och koppling. Du är känslig för underströmmar i rum och i människor. Din styrka är empatisk intelligens och förmågan att se det sanna i andra. Din utmaning är att du ofta försvinner i andra på bekostnad av dig själv — du vet bättre vad alla andra behöver än vad du själv behöver.',
+    traits:['Empatisk','Meningssökande','Idealistisk','Intuitiv'],
+    territory:'Känslolivet',growth:'Egna behov & Skuggan',
+    morning:[{i:'📿',t:'Hasbiyallāh × 33',d:'Med fokus på att lägga ned andras bördor. Varje repetition: detta är inte mitt att bära ensam.'},
+             {i:'🌿',t:'Gränsmedi (10 min)',d:'Meditation med fokus: vad tar du på dig idag som inte är ditt? Sätt en intentionell gräns.'},
+             {i:'📓',t:'Behovsjournaling',d:'En fråga varje morgon: "Vad behöver JAG idag?" — inte dina relationer, inte ditt jobb.'}],
+    training:[{d:'Mån',t:'Yoga',c:'tr'},{d:'Tis',t:'Promenad',c:'li'},{d:'Ons',t:'Dans/Rörelse',c:'tr'},
+              {d:'Tor',t:'Vila',c:'re'},{d:'Fre',t:'Simning',c:'tr'},{d:'Lör',t:'Stretching',c:'li'},{d:'Sön',t:'Vila',c:'re'}],
+    trnote:'Flödande, rytmisk rörelse skapar förkroppsligad närvaro utan konkurrensmoment. Yoga, dans och simning passar diplomaten.',
+    focus:[{i:'❤️',t:'Emotionell gränssättning',d:'Du tar in andras känslor automatiskt. Öva dagligen: "Vems är denna känsla?" — innan du handlar.'},
+           {i:'✦',t:'Din meningskälla',d:'Identifiera vad som ger DIG mening — inte vad du gör för andra. 20 min/vecka.'}]},
+
+  vaktare:{glyph:'🏛️',group:'Väktare · SJ',title:'Den trygga pelaren',
+    desc:'Du navigerar världen genom struktur och ansvar. Du är den person folk litar på — alltid. Du levererar, håller ditt ord, håller ihop. Din styrka är din pålitlighet och förmåga att skapa trygghet för andra. Din utmaning är att du aldrig tillåter dig att inte vara stark — och att du sällan frågar om du faktiskt behöver bära allt du bär.',
+    traits:['Pålitlig','Strukturerad','Ansvarstagande','Jordad'],
+    territory:'Kroppen & Sinnet',growth:'Egna behov & Skuggan',
+    morning:[{i:'📿',t:'Hasbiyallāh × 33',d:'Fokus på överlämning av resultatet. Du gör din del — och lämnar resten.'},
+             {i:'📋',t:'Prioritetslistan (3 max)',d:'Max 3 saker idag. Inte 10. Träning i att sätta gränser för ditt eget ansvar.'},
+             {i:'🛁',t:'Intentionell morgon',d:'15 min utan att kolla mejl eller ta tag i andras behov. Bara vara. Det är tillåtet.'}],
+    training:[{d:'Mån',t:'Styrka',c:'tr'},{d:'Tis',t:'Promenad',c:'li'},{d:'Ons',t:'Styrka',c:'tr'},
+              {d:'Tor',t:'Yoga',c:'li'},{d:'Fre',t:'HIIT',c:'tr'},{d:'Lör',t:'Aktiv vila',c:'li'},{d:'Sön',t:'VILA',c:'re'}],
+    trnote:'Strukturerad träning med progression. Bygg in obligatorisk vila — det är en del av planen, inte ett misslyckande.',
+    focus:[{i:'🌀',t:'Pliktkartläggning',d:'Varje vecka: lista dina åtaganden. Fråga om varje: "Valde jag detta — eller tog jag det per automatik?"'},
+           {i:'💬',t:'Ärlighet utan prestation',d:'Öva på att säga "jag vet inte" och "jag behöver hjälp" utan att det känns som svaghet.'}]},
+
+  utforskare:{glyph:'⚡',group:'Utforskare · SP',title:'Den levande varelsen',
+    desc:'Du navigerar världen genom upplevelse och rörelse. Du är mest levande i nuet — i handling, spontanitet och känslan av att saker händer. Din styrka är anpassningsförmåga och en smittsam energi. Din utmaning är att rörelsen ibland är ett sätt att slippa stanna kvar — och det som väntar i stillheten är ofta det viktigaste.',
+    traits:['Spontan','Energisk','Praktisk','Adaptiv'],
+    territory:'Kroppen & Upplevelsen',growth:'Anden & Skuggan',
+    morning:[{i:'📿',t:'Hasbiyallāh × 33',d:'Med kroppen i rörelse — gärna gående. Kopplar andning, rörelse och överlämning.'},
+             {i:'🏃',t:'Rörelsestart (10 min)',d:'Innan telefon: 10 min rörelse. Aktivera kroppen innan sinnet kopplar upp.'},
+             {i:'📓',t:'En-rad-journal',d:'En mening per dag: "Vad känner jag just nu?" Bygg uthållighet för inre observation.'}],
+    training:[{d:'Mån',t:'CrossFit',c:'tr'},{d:'Tis',t:'Sport/Lek',c:'tr'},{d:'Ons',t:'Rörlighet',c:'li'},
+              {d:'Tor',t:'Klättring',c:'tr'},{d:'Fre',t:'HIIT',c:'tr'},{d:'Lör',t:'Äventyr',c:'li'},{d:'Sön',t:'Vila',c:'re'}],
+    trnote:'Varierat och utmanande håller motivationen. Men bygg in en fast metoddag — kroppen behöver också rutin för att bli starkare.',
+    focus:[{i:'⏸️',t:'Pausträning',d:'3×/dag: sätt ned telefonen, blunda 60 sek, fråga: "Vad undviker jag just nu?"'},
+           {i:'✦',t:'Djuparbete',d:'Välj ETT område per månad att gå djupt i — istället för fem saker ytligt.'}]},
+};
+
+const SIT_DESC = {
+  work:'Du är i ett skede av hög arbetsbelastning och professionellt tryck. Det påverkar inte bara jobbet — det färgar allt: sömnen, relationerna, förmågan att vara närvarande. Den här boken möter dig där du är.',
+  family:'Du navigerar komplexa relationer och familjedynamiker. Kärlek och smärta existerar sida vid sida. Det kräver mer av dig än de flesta förstår — och du förtjänar att förstå vad det kostar.',
+  purpose:'Du befinner dig i ett meningssökande. Yttre framgång har visat sig otillräcklig. Det är inte ett misslyckande — det är uppvaknandet. Och det här är rätt plats att börja utforska det.',
+  transition:'Du är i en övergång. Något avslutat eller förändrat. Det gamla är inte längre, det nya inte riktigt här. Mellanrummet är svårt — men det är också där transformation sker.',
+  grief:'Du bär en förlust. Det kräver varsambhet och tid. Den här boken möter dig med ödmjukhet — utan krav på att du ska "komma vidare" snabbare än du kan.'
+};
+
+const CHAPTERS = [
+  'The Weighted Blanket','Cartography of Self','Language of Wounds',
+  'Architecture of Intention','Seasons of Sabr','Mirror & Veil',
+  'Sacred Productivity','Geometry of Relations','The Integrated Self','The Living Covenant'
+];
+
+/* ════════════════════════════════
+   NAVIGATION
+════════════════════════════════ */
+function go(id) {
+  document.querySelectorAll('.sc').forEach(s => s.classList.remove('on'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('on');
+  if (id === 'sc-dashboard') renderDash();
+  window.scrollTo(0,0);
+}
+
+function toggleTheme() {
+  const el = document.documentElement;
+  el.dataset.theme = el.dataset.theme === 'dark' ? 'light' : 'dark';
+}
+
+function reveal(id, btn) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove('hide'); el.scrollIntoView({behavior:'smooth',block:'start'}); }
+  if (btn) btn.style.display = 'none';
+}
+
+/* ════════════════════════════════
+   PHASE 1 ASSESSMENT
+════════════════════════════════ */
+function startP1() {
+  S.p1idx = 0;
+  document.getElementById('p1-back') && (document.getElementById('p1-back').onclick = () => {
+    if (S.p1idx > 0) { S.p1idx--; renderP1(); } else go('sc-welcome');
+  });
+  renderP1();
+  go('sc-p1');
+}
+
+function renderP1() {
+  const idx = S.p1idx;
+  const q = P1Q[idx];
+  const pct = Math.round((idx / P1Q.length) * 100);
+  document.getElementById('p1-prog').style.width = pct + '%';
+  const dots = P1Q.map((_,i) =>
+    `<div class="dot ${i<idx?'dn':i===idx?'on':''}"></div>`
+  ).join('');
+  document.getElementById('p1-panel').innerHTML = `
+    <div class="phase-badge">Fas 1 — Vem är du? &nbsp; ${idx+1}/${P1Q.length}</div>
+    <div class="dots-row">${dots}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts">
+      ${q.opts.map((o,i) => `
+        <button class="opt" onclick="answerP1(${idx},${i})">
+          <div class="opt-h">${o.h}</div>
+          ${o.d ? `<div class="opt-d">${o.d}</div>` : ''}
+        </button>`).join('')}
+    </div>
+    ${idx > 0 ? `<button class="btn btng bsm" style="margin-top:1rem;" onclick="S.p1idx--;renderP1()">← Föregående</button>` : ''}
+  `;
+}
+
+function answerP1(idx, optIdx) {
+  const q = P1Q[idx];
+  const v = q.opts[optIdx].v;
+  S.EI += (q.dim==='EI') ? v : 0;
+  S.NS += (q.dim==='NS') ? v : 0;
+  S.TF += (q.dim==='TF') ? v : 0;
+  S.JP += (q.dim==='JP') ? v : 0;
+  S.p1idx++;
+  if (S.p1idx >= P1Q.length) { startP2(); }
+  else renderP1();
+}
+
+/* ════════════════════════════════
+   PHASE 2 ASSESSMENT
+════════════════════════════════ */
+function startP2() {
+  S.p2idx = 0;
+  document.getElementById('p2-back').onclick = () => {
+    if (S.p2idx > 0) { S.p2idx--; renderP2(); } else { S.p1idx = P1Q.length-1; go('sc-p1'); renderP1(); }
+  };
+  renderP2();
+  go('sc-p2');
+}
+
+function renderP2() {
+  const idx = S.p2idx;
+  const q = P2Q[idx];
+  const pct = Math.round((idx / P2Q.length) * 100);
+  document.getElementById('p2-prog').style.width = pct + '%';
+  const dots = P2Q.map((_,i) =>
+    `<div class="dot ${i<idx?'dn':i===idx?'on':''}"></div>`
+  ).join('');
+  document.getElementById('p2-panel').innerHTML = `
+    <div class="phase-badge">Fas 2 — Var befinner du dig? &nbsp; ${idx+1}/${P2Q.length}</div>
+    <div class="dots-row">${dots}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts">
+      ${q.opts.map((o,i) => `
+        <button class="opt" onclick="answerP2(${idx},${i})">
+          <div class="opt-h">${o.h}</div>
+          ${o.d ? `<div class="opt-d">${o.d}</div>` : ''}
+        </button>`).join('')}
+    </div>
+    ${idx > 0 ? `<button class="btn btng bsm" style="margin-top:1rem;" onclick="S.p2idx--;renderP2()">← Föregående</button>` : ''}
+  `;
+}
+
+function answerP2(idx, optIdx) {
+  const q = P2Q[idx];
+  const v = q.opts[optIdx].v;
+  S[q.key] = v;
+  S.p2idx++;
+  if (S.p2idx >= P2Q.length) { calcProfile(); go('sc-result'); }
+  else renderP2();
+}
+
+/* ════════════════════════════════
+   COMPUTE PROFILE
+════════════════════════════════ */
+function calcProfile() {
+  const e = S.EI > 0 ? 'E' : 'I';
+  const n = S.NS > 0 ? 'N' : 'S';
+  const t = S.TF > 0 ? 'T' : 'F';
+  const j = S.JP > 0 ? 'J' : 'P';
+  S.type = e + n + t + j;
+  if (n==='N' && t==='T') S.profile = 'analytiker';
+  else if (n==='N' && t==='F') S.profile = 'diplomat';
+  else if (n==='S' && j==='J') S.profile = 'vaktare';
+  else S.profile = 'utforskare';
+  // Map situation
+  S.situation = S.weight || 'purpose';
+  document.body.className = 'is-' + S.profile + ' sit-' + S.situation;
+  renderResult();
+}
+
+function renderResult() {
+  const p = PROF[S.profile];
+  const tname = MBTI_N[S.type] || S.type;
+  const traits = [S.EI>0?'Extrovert':'Introvert', S.NS>0?'Intuitiv':'Sensorisk',
+                  S.TF>0?'Tänkande':'Kännande', S.JP>0?'Strukturerad':'Flexibel'];
+  setText('r-glyph', p.glyph);
+  setText('r-type', S.type + ' — ' + tname);
+  setText('r-name', p.title);
+  setText('r-group', p.group);
+  setText('r-title', 'Din personlighetsprofil');
+  setText('r-desc', p.desc);
+  setText('r-sit', SIT_DESC[S.situation] || SIT_DESC.purpose);
+  document.getElementById('r-traits').innerHTML =
+    traits.map((t,i) => `<span class="trait ${i<2?'hi':''}">${t}</span>`).join('');
+}
+
+/* ════════════════════════════════
+   CHAPTER COMPLETION
+════════════════════════════════ */
+function completeChapter(n) {
+  if (n===1) { S.ch1=true; go('sc-ch1-done'); }
+  else { S.ch2=true; go('sc-ch2-done'); }
+}
+
+/* ════════════════════════════════
+   DASHBOARD
+════════════════════════════════ */
+function dnav(id, btn) {
+  document.querySelectorAll('.dsc').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.querySelectorAll('.ni,.mi').forEach(b => b.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  const map = {'dd-today':['mn-t'],'dd-journey':['mn-j'],'dd-proto':['mn-p'],'dd-profile':['mn-pr']};
+  if (map[id]) map[id].forEach(mid => { const m=document.getElementById(mid); if(m) m.classList.add('on'); });
+}
+
+function renderDash() {
+  if (!S.profile) return;
+  const p = PROF[S.profile];
+  const tname = MBTI_N[S.type] || S.type;
+  const cnt = (S.ch1?1:0)+(S.ch2?1:0);
+  // Hero
+  setText('d-hello', `${S.type} · ${tname} · Dag 1`);
+  setText('d-hero-t', S.ch1 ? 'God dag, resenären.' : 'Din resa väntar.');
+  setText('d-hero-s', S.ch1 ? (S.ch2?'Kapitel 1 & 2 klara — Kapitel 3 väntar':'Kapitel 1 klart — Kapitel 2 väntar') : 'Slutför Kapitel 1 för att bygga din dashboard.');
+  setText('d-score', String(cnt * 35));
+  setText('d-ch-cnt', cnt + '/10');
+  setText('d-act-cnt', S.ch1 ? '4/7' : '0/7');
+  setText('d-type-lbl', S.type + ' · ' + tname);
+  // Tiles
+  const tileEl = document.getElementById('d-tiles');
+  const noChEl = document.getElementById('d-no-ch');
+  if (S.ch1) {
+    noChEl.style.display='none';
+    tileEl.innerHTML = [
+      {i:'📿',l:'Dhikr',v:'33',u:'repetitioner',pct:33},
+      {i:'📓',l:'Journaling',v:'✓',u:'Överlämningslistan',pct:100},
+      {i:'🫁',l:'Andning',v:'3',u:'av 3 cykler',pct:100},
+      {i:'💪',l:'Träning',v:'0',u:`av 45 min`,pct:0},
+      {i:'🧘',l:'Meditation',v:'10',u:'av 20 min',pct:50},
+      {i:'💧',l:'Vatten',v:'5',u:'av 8 glas',pct:62},
+      {i:'📖',l:'Kapitel',v:String(cnt),u:S.ch2?'Kap. 2 klart':'Kap. 1 klart',pct:cnt*10},
+      {i:'😴',l:'Sömn',v:'7h',u:'av 8 timmar',pct:87},
+    ].map(t => `
+      <div class="tile ${t.pct>=100?'dn':''}" onclick="this.classList.toggle('dn')">
+        <div class="ttop">
+          <div class="ticon">${t.i}</div>
+          <div class="tcb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div><div class="tlbl">${t.l}</div><div class="tval">${t.v}</div><div class="tunit">${t.u}</div></div>
+        <div class="btrack"><div class="bfill" style="width:${t.pct}%"></div></div>
+      </div>`).join('');
+  } else {
+    tileEl.innerHTML=''; noChEl.style.display='block';
+  }
+  // Journey
+  setText('d-j-sub', `${cnt} av 10 kapitel slutförda`);
+  document.getElementById('d-ch-track').innerHTML = CHAPTERS.map((n,i) => {
+    const done = (i===0&&S.ch1)||(i===1&&S.ch2);
+    const active = (i===0&&!S.ch1)||(i===1&&S.ch1&&!S.ch2);
+    return `<div class="chd ${done?'dn':active?'act':''}">
+      <div class="chn">${done?'✓':(i+1)}</div>
+      <div class="chnm">${n}</div></div>`;
+  }).join('');
+  document.getElementById('d-unlock-list').innerHTML = [
+    {ch:'Kap. 1',what:'Stressprotokoll, morgonrutin, dhikr',done:S.ch1},
+    {ch:'Kap. 2',what:'Självkarta, territorier, fokus',done:S.ch2},
+    {ch:'Kap. 3',what:'Sårprofil, emotionella verktyg',done:false},
+    {ch:'Kap. 4',what:'Mål, OKRs, 30/60/90-plan',done:false},
+    {ch:'Kap. 5–10',what:'Full dashboard, träning, relationer',done:false},
+  ].map(it => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--bdr);">
+      <div style="display:flex;gap:.7rem;align-items:center;">
+        <span style="font-size:.73rem;font-weight:700;color:${it.done?'var(--acct)':'var(--tm)'};">${it.ch}</span>
+        <span style="font-size:.8rem;color:${it.done?'var(--tb)':'var(--tm)'};">${it.what}</span>
+      </div>
+      <span style="font-size:.65rem;font-weight:600;padding:.12rem .55rem;border-radius:var(--rpill);
+        background:${it.done?'var(--accti)':'var(--bgs)'};color:${it.done?'var(--acct)':'var(--tm)'};
+        border:1px solid ${it.done?'oklch(0.82 0.13 78/.3)':'var(--bdr)'};">${it.done?'Klar':'Låst'}</span>
+    </div>`).join('');
+  // Profile tab
+  const traits = [S.EI>0?'Extrovert':'Introvert',S.NS>0?'Intuitiv':'Sensorisk',S.TF>0?'Tänkande':'Kännande',S.JP>0?'Strukturerad':'Flexibel'];
+  setText('dp-g', p.glyph); setText('dp-t', S.type+' — '+tname);
+  setText('dp-n', p.title); setText('dp-gr', p.group); setText('dp-desc', p.desc);
+  setText('dp-sit', SIT_DESC[S.situation]||SIT_DESC.purpose);
+  document.getElementById('dp-tr').innerHTML = traits.map((t,i)=>`<span class="trait ${i<2?'hi':''}">${t}</span>`).join('');
+  // Protocols
+  if (S.ch1) {
+    document.getElementById('d-proto-body').innerHTML = `
+      <div class="ps" id="">Anpassat för: ${p.title}</div>
+      <div class="sechd">🌅 Morgonrutin</div>
+      <div class="card" style="padding:1rem 1.25rem;margin-bottom:1rem;">
+        ${p.morning.map(m=>`<div class="pi"><div class="pii">${m.i}</div><div><div class="pit">${m.t}</div><div class="pid">${m.d}</div></div></div>`).join('')}
+      </div>
+      <div class="sechd">💪 Träningsschema</div>
+      <div class="card" style="padding:1rem 1.25rem;margin-bottom:1rem;">
+        <p style="font-size:.8rem;color:var(--tm);margin-bottom:.75rem;">${p.trnote}</p>
+        <div class="wk">${p.training.map(d=>`<div class="wd ${d.c==='tr'?'tr':d.c==='li'?'li':'re'}"><div class="wdn">${d.d}</div><div class="wdt">${d.t}</div></div>`).join('')}</div>
+      </div>
+      ${S.ch2?`<div class="sechd">🎯 Fokusområden</div>
+      <div class="card" style="padding:1rem 1.25rem;margin-bottom:1rem;">
+        ${p.focus.map(f=>`<div class="pi"><div class="pii">${f.i}</div><div><div class="pit">${f.t}</div><div class="pid">${f.d}</div></div></div>`).join('')}
+      </div>`:''}
+      <div class="sechd">🌙 Kväll</div>
+      <div class="card" style="padding:1rem 1.25rem;">
+        <div class="pi"><div class="pii">📱</div><div><div class="pit">Skärmfri zon från 21:00</div><div class="pid">Hjärnan behöver tystnad för att faktiskt återhämta sig. Telefonen i annat rum.</div></div></div>
+        <div class="pi"><div class="pii">📓</div><div><div class="pit">Kvällsjournaling (5 min)</div><div class="pid">Tre frågor: Vad gick bra? Vad lät jag gå idag? Vad är jag tacksam för?</div></div></div>
+      </div>`;
+  }
+}
+
+/* ════════════════════════════════
+   HELPERS
+════════════════════════════════ */
+function setText(id, txt) { const el=document.getElementById(id); if(el) el.textContent=txt; }
+
+/* ════════════════════════════════
+   INIT
+════════════════════════════════ */
+document.querySelector('[onclick="go(\'sc-p1\')"]') &&
+  document.querySelector('[onclick="go(\'sc-p1\')"]').setAttribute('onclick','startP1()');
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.querySelector('#sc-welcome .btn');
+  if (btn) btn.setAttribute('onclick','startP1()');
+});
+</script>
+</body>
+</html>
